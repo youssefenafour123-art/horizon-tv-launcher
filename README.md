@@ -120,12 +120,15 @@ Sound always plays. To also see the athan card while another app is open, go to 
 | Back | Close a panel; on the home screen, go straight to ambient mode (any key wakes it) |
 | Home | Return to Horizon and jump to the first app |
 | ⚙ (top right) or the **Settings** card | Settings |
+| **TV settings** (top right) | Android TV's own settings: picture, sound, network, accounts |
+| Cast icon (top right) | Screen mirroring: how to cast from a phone or PC, and the TV's receivers |
 
 **Settings sections**
 
 - **Appearance**: font style (Modern, Elegant, Editorial, Rounded, Minimal, Tech, Bold), clock size and weight, accent color, 12/24-hour, seconds
 - **Wallpaper**: scene, mode (Live · Still · My photos), dim, parallax, "Preview a full day"
-- **Home screen**: greeting, verse, how often the verse changes, prayer timeline, ambient mode delay, reset app order, athan over other apps, Android TV settings
+- **Home screen**: greeting, verse, how often the verse changes, prayer timeline, ambient mode delay, reset app order, athan over other apps, Android TV settings, Horizon version
+- **Screen mirroring**: this TV's name and network, Google Cast / AirPlay / Miracast status and settings, and how to cast from Windows, Android, iPhone or Mac
 - **Matches**: show the card, each league, national teams, Formula 1, and Real Madrid / Morocco on or off
 - **Prayer times**: location (automatic or a list of cities), calculation method, Asr, Hijri date ±days
 - **Athan**: on/off, volume, on/off per prayer, test

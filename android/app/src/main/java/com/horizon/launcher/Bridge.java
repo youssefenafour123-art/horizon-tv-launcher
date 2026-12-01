@@ -1,10 +1,14 @@
 package com.horizon.launcher;
 
 import android.content.Intent;
+import android.net.ConnectivityManager;
+import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.Settings;
 import android.webkit.JavascriptInterface;
+
+import org.json.JSONObject;
 
 /** What the Horizon page can ask Android to do (window.Horizon in JavaScript). */
 final class Bridge {
@@ -44,6 +48,38 @@ final class Bridge {
 
     @JavascriptInterface public void testAthan(String key, String name, String ar, String time, String city) {
         AthanService.start(act, key, name, ar, time, city);
+    }
+
+    /* ---------- screen mirroring: the TV's own receivers (Google Cast, AirPlay, Miracast) ---------- */
+    private static final String CAST = "com.google.android.apps.mediashell", AIRPLAY = "com.realtek.airplay2", MIRACAST = "com.tcl.miracast";
+
+    private boolean has(String pkg) {
+        try { return act.getPackageManager().getApplicationInfo(pkg, 0).enabled; } catch (Exception e) { return false; }
+    }
+
+    /** JSON {name, net: ethernet|wifi|none, wifi (radio on), cast, airplay, miracast} */
+    @JavascriptInterface public String mirroring() {
+        try {
+            String name = Settings.Global.getString(act.getContentResolver(), "device_name");
+            if (name == null || name.isEmpty()) name = Build.MODEL;
+            String net = "none";
+            ConnectivityManager cm = act.getSystemService(ConnectivityManager.class);
+            NetworkCapabilities nc = cm == null ? null : cm.getNetworkCapabilities(cm.getActiveNetwork());
+            if (nc != null) net = nc.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) ? "ethernet" : nc.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ? "wifi" : "other";
+            boolean wifi = Settings.Global.getInt(act.getContentResolver(), Settings.Global.WIFI_ON, 0) != 0;
+            return new JSONObject().put("name", name).put("net", net).put("wifi", wifi)
+                .put("cast", has(CAST)).put("airplay", has(AIRPLAY)).put("miracast", has(MIRACAST)).toString();
+        } catch (Exception e) { return "{}"; }
+    }
+
+    /** kind: cast | airplay | wifi — opens that receiver's own settings screen */
+    @JavascriptInterface public boolean openMirroring(String kind) {
+        Intent i;
+        if ("cast".equals(kind)) i = new Intent("com.google.android.settings.CAST_RECEIVER_SETTINGS").setPackage(CAST);
+        else if ("airplay".equals(kind)) i = new Intent("com.realtek.media.airplay2.LAUNCH_SETTINGS").setPackage(AIRPLAY);
+        else if ("wifi".equals(kind)) i = new Intent(Settings.ACTION_WIFI_SETTINGS);
+        else return false;
+        try { act.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return true; } catch (Exception e) { return false; }
     }
 
     @JavascriptInterface public String version() {

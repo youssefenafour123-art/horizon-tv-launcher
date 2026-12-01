@@ -13,6 +13,35 @@ window.TV = window.TV || {};
   // simple setting: key + list of options + label for each
   const opt = (label, key, opts, show, after) => ({ label, opts, get: () => S()[key], set: v => { S()[key] = v; after && after(v); }, show });
 
+  /* Screen mirroring: the TV's built-in receivers. They always listen in the background and take over the screen
+     on their own when a phone or PC starts casting, so this page is the guide and status, with doors to their settings. */
+  function castRows() {
+    const H = window.Horizon, info = (label, text) => ({ label, action: () => { }, show: () => text });
+    let m = {};
+    try { m = H && H.mirroring ? JSON.parse(H.mirroring()) : {}; } catch { }
+    const open = (kind, what) => () => { if (!H.openMirroring(kind)) TV.toast(`<span>Couldn't open <b>${what}</b></span>`); };
+    const name = m.name || 'this TV';
+    const miracastReady = m.miracast && m.wifi;
+    return [
+      info('This TV', H ? `${name}  ·  ${({ ethernet: 'on Ethernet', wifi: 'on Wi-Fi', none: 'offline' })[m.net] || 'online'}` : 'web preview'),
+      ...(m.cast ? [{ label: 'Google Cast', action: open('cast', 'Google Cast'), show: () => 'Ready  ·  OK for settings' }] : []),
+      ...(m.airplay ? [{ label: 'AirPlay', action: open('airplay', 'AirPlay'), show: () => 'Built in  ·  OK for settings' }] : []),
+      ...(m.miracast ? [miracastReady ? info('Miracast', 'Ready')
+        : { label: 'Miracast', action: open('wifi', 'Wi-Fi'), show: () => 'Needs Wi-Fi switched on  ·  OK' }] : []),
+      info('Windows PC', `Chrome menu  ›  Cast…  ›  Sources  ›  Cast screen${miracastReady ? '   or   Win + K' : ''}`),
+      info('Android phone', 'Quick settings  ›  Cast   or   Google Home  ›  Cast my screen'),
+      info('iPhone or Mac', 'Control Center  ›  Screen Mirroring'),
+      info('Then pick', `“${name}”  ·  same home network as the TV`),
+    ];
+  }
+  // back from Wi-Fi or Cast settings: show the fresh state, keeping focus on the same row
+  TV.settingsResume = () => {
+    if (!layer || !layer.classList.contains('open') || section !== 'cast') return;
+    const cur = TV.remote.current, i = cur && cur.closest('.settings-rows') ? cur.dataset.i : null;
+    show('cast');
+    if (i != null) TV.remote.focus(layer.querySelector(`.set-row[data-i="${i}"]`) || layer.querySelector('.set-row'));
+  };
+
   const SECTIONS = [
     { id: 'look', name: 'Appearance', icon: 'star', rows: () => [
       opt('Font style', 'font', () => Object.keys(TV.look.FONTS), v => TV.look.FONTS[v].name),
@@ -51,6 +80,7 @@ window.TV = window.TV || {};
       ] : []),
       { label: 'Horizon version', action: () => { }, show: () => (window.Horizon && window.Horizon.version ? window.Horizon.version() : 'web preview') },
     ] },
+    { id: 'cast', name: 'Screen mirroring', icon: 'cast', rows: castRows },
     { id: 'matches', name: 'Matches', icon: 'ball', rows: () => [
       opt('Matches card', 'matches', BOOL, onOff, () => TV.matches.refresh()),
       ...[...TV.matches.COMPS.filter(c => !c.nt), { id: 'nt', name: 'National teams' }, { id: 'f1', name: 'Formula 1 (race weekends)' }].map(c => ({ label: c.name, opts: BOOL, get: () => (S().matchComps || {})[c.id] !== false,

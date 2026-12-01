@@ -278,6 +278,8 @@ body.serif .settings-title { font-weight: 400; }
         <span class="chip text" id="hijri"></span>
         <span class="chip text" id="net"></span>
         <button class="chip" data-focus id="loc"></button>
+        <button class="chip round" data-focus id="cast" aria-label="Screen mirroring"></button>
+        <button class="chip" data-focus id="tvset" aria-label="TV settings"></button>
         <button class="chip round" data-focus id="gear" aria-label="Settings"></button>
       </div>
     </header>
@@ -359,6 +361,11 @@ body.serif .settings-title { font-weight: 400; }
     const app = appOf(c);
     app.sys ? TV.openSettings() : TV.openApp(app);
   });
+  $('cast').innerHTML = TV.icon('cast', 22);
+  $('cast').addEventListener('click', () => TV.openSettings('cast'));
+  // Android TV's own settings (network, picture, sound…), kept apart from Horizon's gear
+  $('tvset').innerHTML = TV.icon('tvset', 22) + '<span>TV settings</span>';
+  $('tvset').addEventListener('click', () => window.Horizon ? window.Horizon.openTvSettings() : TV.toast && TV.toast('Opens Android TV settings on the TV'));
   $('gear').innerHTML = TV.icon('cog', 22);
   $('gear').addEventListener('click', () => TV.openSettings());
   $('loc').addEventListener('click', () => TV.openSettings('prayer'));
