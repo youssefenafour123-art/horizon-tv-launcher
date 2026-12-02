@@ -33,7 +33,7 @@ public class AthanActivity extends Activity {
         super.onCreate(state);
         open = this;
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON | WindowManager.LayoutParams.FLAG_FULLSCREEN);
-        if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true); }
+        // never switches the TV on: the athan only plays when the TV is already on (see AlarmReceiver)
 
         FrameLayout root = new FrameLayout(this);
         GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,

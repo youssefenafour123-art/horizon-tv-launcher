@@ -82,6 +82,14 @@ final class Bridge {
         try { act.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return true; } catch (Exception e) { return false; }
     }
 
+    /** false: stop holding the screen on, so Android puts the TV in standby (its own screen-off timeout has long passed by then) */
+    @JavascriptInterface public void keepAwake(boolean on) {
+        act.runOnUiThread(() -> {
+            if (on) act.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            else act.getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        });
+    }
+
     @JavascriptInterface public String version() {
         try { return act.getPackageManager().getPackageInfo(act.getPackageName(), 0).versionName; } catch (Exception e) { return "?"; }
     }

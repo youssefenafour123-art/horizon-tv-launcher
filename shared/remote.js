@@ -90,13 +90,21 @@ window.TV = window.TV || {};
 
   const DIRS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
   // ambient mode: after a quiet minute the UI steps back and the wallpaper takes the screen
-  let idleTimer;
+  let idleTimer, offTimer, released = false;
+  // "TV off after": once ambient mode has lasted that long, Horizon stops holding the screen on and Android puts the TV in standby
+  const holdScreen = on => { if (released === !on) return; released = !on; window.Horizon && window.Horizon.keepAwake && window.Horizon.keepAwake(on); };
+  const goIdle = () => {
+    clearTimeout(idleTimer); clearTimeout(offTimer);
+    document.body.classList.add('idle');
+    const off = TV.settings && TV.settings.tvOff !== undefined ? TV.settings.tvOff : 30;
+    if (off) offTimer = setTimeout(() => { if (document.body.classList.contains('idle') && !document.querySelector('.layer.open')) holdScreen(false); }, off * 60000);
+  };
   const wake = () => {
-    clearTimeout(idleTimer);
+    clearTimeout(idleTimer); clearTimeout(offTimer); holdScreen(true);
     const was = document.body.classList.contains('idle');
     document.body.classList.remove('idle');
     const min = TV.settings && TV.settings.idle !== undefined ? TV.settings.idle : 1;
-    if (min) idleTimer = setTimeout(() => { if (!document.querySelector('.layer.open')) document.body.classList.add('idle'); }, min * 60000);
+    if (min) idleTimer = setTimeout(() => { if (!document.querySelector('.layer.open')) goIdle(); }, min * 60000);
     return was;
   };
   wake();
@@ -124,7 +132,7 @@ window.TV = window.TV || {};
     if (TV.athan && TV.athan.active) { e.preventDefault(); TV.athan.stop(); return; }
     if (wake() && e.key !== 't' && e.key !== 'T') { e.preventDefault(); return; }
     if (TV.remote.intercept && TV.remote.intercept(e)) { e.preventDefault(); return; }
-    if (e.key === 'i' || e.key === 'I') { clearTimeout(idleTimer); document.body.classList.add('idle'); return; }
+    if (e.key === 'i' || e.key === 'I') { goIdle(); return; }
     const dir = DIRS[e.key];
     if (dir) {
       e.preventDefault();
@@ -149,7 +157,7 @@ window.TV = window.TV || {};
     if (e.key === 'Escape' || e.key === 'Backspace' || e.key === 'GoBack') {
       const top = scope();
       if (top.classList.contains('layer')) { e.preventDefault(); top.dispatchEvent(new Event('close')); }
-      else { e.preventDefault(); clearTimeout(idleTimer); document.body.classList.add('idle'); } // Back on the home screen: ambient mode now (any key wakes it)
+      else { e.preventDefault(); goIdle(); } // Back on the home screen: ambient mode now (any key wakes it)
       return;
     }
     if (e.key === 'a' || e.key === 'A') TV.athan && TV.athan.simulate();
@@ -166,7 +174,7 @@ window.TV = window.TV || {};
   });
 
   TV.remote = {
-    focus, move, intercept: null, slide: slideTrack,
+    focus, move, intercept: null, slide: slideTrack, awake: wake,
     get current() { return current; },
     focusFirst(root) { const el = (root || scope()).querySelector('[data-autofocus]') || (root || scope()).querySelector('[data-focus]'); focus(el); },
     reset() { if (current) current.classList.remove('is-focused'); current = null; },

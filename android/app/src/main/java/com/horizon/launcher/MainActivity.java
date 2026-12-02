@@ -340,10 +340,11 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         hideSystemUi();
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); // back on (after "TV off after ambient mode" let it go)
         if (web == null) return;
         web.onResume();
         web.resumeTimers();
-        js("window.TV && TV.native && TV.native.resume(); window.TV && TV.sky && TV.sky.wake && TV.sky.wake()");
+        js("window.TV && TV.native && TV.native.resume(); window.TV && TV.remote && TV.remote.awake && TV.remote.awake(); window.TV && TV.sky && TV.sky.wake && TV.sky.wake()");
     }
 
     // while another app is open the home screen sleeps: no animation, no CPU

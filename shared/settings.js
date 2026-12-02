@@ -74,6 +74,7 @@ window.TV = window.TV || {};
       { label: 'App order', action: () => { S().appOrder = []; save(); document.dispatchEvent(new Event('tv:apps')); close(); }, show: () => (S().appOrder || []).length ? 'Press OK to reset' : 'Hold OK on an app to move it' },
       opt('Prayer timeline', 'timeline', BOOL, onOff),
       opt('Ambient mode after', 'idle', () => [1, 3, 5, 10, 0], v => v ? `${v} min` : 'Never'),
+      opt('TV off after ambient mode', 'tvOff', () => [15, 30, 60, 120, 0], v => v ? (v < 60 ? `${v} min` : `${v / 60} h`) : 'Never'),
       ...(window.Horizon ? [
         { label: 'Athan over other apps', action: () => window.Horizon.requestOverlay(), show: () => window.Horizon.canOverlay() ? 'Allowed' : 'Press OK to allow' },
         { label: 'Android TV settings', action: () => window.Horizon.openTvSettings(), show: () => 'Press OK' },
