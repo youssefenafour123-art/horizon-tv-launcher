@@ -79,7 +79,7 @@ You can also sideload it with a USB stick or the *Downloader* app. This link alw
 https://github.com/youssefenafour123-art/horizon-tv-launcher/releases/latest/download/Horizon.apk
 ```
 
-To update, install the new APK over the old one: your settings are kept. Settings → Home screen → **Horizon version** shows which version you have.
+**Updates (from 1.12 on):** Horizon checks for a new version when it starts and when the TV comes back on. When there is one, an **Update** button appears at the top of the home screen: select it, then *Update* and *Open* on Android's screens. The first time, Android asks you to allow Horizon to install apps (find Horizon in the list and switch it on). Settings → Home screen → **Horizon version** shows your version and checks again. Your settings are kept.
 
 ### Make Horizon your home screen
 
@@ -121,6 +121,7 @@ Sound always plays. To also see the athan card while another app is open, go to 
 | Home | Return to Horizon and jump to the first app |
 | ⚙ (top right) or the **Settings** card | Settings |
 | **TV settings** (top right) | Android TV's own settings: picture, sound, network, accounts |
+| **Update** (top right, only when there is one) | Download and install the newest Horizon |
 | Cast icon (top right) | Screen mirroring: how to cast from a phone or PC, and the TV's receivers |
 
 **Settings sections**

@@ -79,7 +79,14 @@ window.TV = window.TV || {};
         { label: 'Athan over other apps', action: () => window.Horizon.requestOverlay(), show: () => window.Horizon.canOverlay() ? 'Allowed' : 'Press OK to allow' },
         { label: 'Android TV settings', action: () => window.Horizon.openTvSettings(), show: () => 'Press OK' },
       ] : []),
-      { label: 'Horizon version', action: () => { }, show: () => (window.Horizon && window.Horizon.version ? window.Horizon.version() : 'web preview') },
+      { label: 'Horizon version', action: () => { if (TV.updates.available()) { close(); TV.updates.install(); } else { TV.toast('<span>Checking for updates…</span>');
+        TV.updates.check(true).then(() => {
+          TV.toast(TV.updates.available() ? `<span>Horizon <b>${TV.updates.latest.v}</b> is available  ·  OK to update</span>` : '<span>Horizon is up to date</span>');
+          if (!layer.classList.contains('open') || section !== 'home') return;
+          const cur = TV.remote.current, i = cur && cur.dataset.i;
+          show('home');
+          if (i != null) TV.remote.focus(layer.querySelector(`.set-row[data-i="${i}"]`));
+        });  } }, show: () => TV.updates.label() },
     ] },
     { id: 'cast', name: 'Screen mirroring', icon: 'cast', rows: castRows },
     { id: 'matches', name: 'Matches', icon: 'ball', rows: () => [

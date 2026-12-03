@@ -40,6 +40,7 @@ public class MainActivity extends Activity {
     static final String HOST = "appassets.androidplatform.net";
     static final String START = "https://" + HOST + "/web/horizon/index.html";
 
+    static volatile MainActivity current; // for the updater's progress messages
     private WebView web;
     private BroadcastReceiver packageReceiver;
     private String pendingJs;
@@ -48,6 +49,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        current = this;
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
         web = new WebView(this);

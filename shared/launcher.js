@@ -241,6 +241,7 @@ window.TV = window.TV || {};
     wifi:   '<path d="M2.5 9a14 14 0 0119 0M5.5 12.5a9.5 9.5 0 0113 0M8.7 16a5 5 0 016.6 0"/><circle cx="12" cy="19.3" r=".9" fill="currentColor"/>',
     ball:   '<circle cx="12" cy="12" r="9"/><path d="M12 7.5l3.8 2.8-1.5 4.4H9.7L8.2 10.3zM12 3v4.5M15.8 10.3l4.7-1.5M14.3 14.7l2.9 4M9.7 14.7l-2.9 4M8.2 10.3L3.5 8.8"/>',
     input:  '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>',
+    download: '<path d="M12 3.5v11.5M7 10.5l5 5 5-5M4.5 19.5h15"/>',
     cast:   '<path d="M3 8.5v-2A2.5 2.5 0 015.5 4h13A2.5 2.5 0 0121 6.5v11a2.5 2.5 0 01-2.5 2.5H14"/><path d="M3 12.2a7.8 7.8 0 017.8 7.8M3 16.1a3.9 3.9 0 013.9 3.9"/><circle cx="3.4" cy="19.6" r=".6" fill="currentColor"/>',
   };
   const icon = (name, size = 24, sw = 1.4) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ICONS.play}</svg>`;
@@ -368,6 +369,6 @@ window.TV = window.TV || {};
       document.body.classList.remove('idle');
       TV.remote && TV.remote.focusFirst();
     },
-    resume() { if (state.location) recompute(); TV.settingsResume && TV.settingsResume(); },
+    resume() { if (state.location) recompute(); TV.settingsResume && TV.settingsResume(); if (TV.updates) { TV.updates.check(false); TV.updates.note(); } },
   };
 })();
