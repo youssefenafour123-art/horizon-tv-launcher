@@ -79,13 +79,14 @@ STATE = {
  'day':    ((1, .93, .80), 4.8, 42, 98, (.22, .44, .95), (.75, .86, 1.0), 1.0, .0, 0),
  'low_pm': ((1, .43, .13), 7.4, 13, 98, (.30, .23, .50), (1.0, .48, .22), 1.10, .12, .15),
  'dusk':   ((1, .36, .30), 1.5, 6, 96, (.13, .12, .40), (.85, .34, .44), .75, .7, .45),
- 'night':  ((.22, .42, 1), 1.9, 34, -96, (.018, .045, .190), (.045, .105, .340), 1.3, 1., .5)}
+ 'night':  ((.30, .52, 1), 4.2, 30, -78, (.010, .030, .150), (.030, .080, .300), 1.05, 1.5, .85)}
 def camera(loc, lens=32, horizon=700):
     c = bpy.data.cameras.new('c'); c.lens = lens; c.clip_end = 20000; c.shift_y = (horizon-540)/1920; o = bpy.data.objects.new('c', c); o.location = loc; o.rotation_euler = (math.pi/2, 0, 0); sc.collection.objects.link(o); sc.camera = o
 def px(x, y, d, cam=(0, 0, 0), lens=32, horizon=700): # stage pixel at distance d -> world
     k = 36/lens/1920*d; return (cam[0]+(x-960)*k, cam[1]+d, cam[2]-(y-horizon)*k)
-def render(name, mist=(60, 2500), haze=.45, paint=9, sunsize=1.2):
-    sc.render.engine = 'CYCLES'; cy = sc.cycles; cy.samples = SPP; cy.use_denoising = True; cy.max_bounces = 5; cy.transparent_max_bounces = 4
+def render(name, mist=(60, 2500), haze=.45, paint=0, sunsize=1.2):
+    paint = float(OPT.get('paint', 0)) # the painterly filter smeared leaves and walls on a big screen: off
+    sc.render.engine = 'CYCLES'; cy = sc.cycles; cy.samples = SPP; cy.use_denoising = True; cy.max_bounces = 5; cy.filter_width = 1.1; cy.transparent_max_bounces = 4
     pr = bpy.context.preferences.addons['cycles'].preferences; dev = 'CPU'
     for t in ('OPTIX', 'CUDA', 'HIP', 'ONEAPI'):
         try:
@@ -110,6 +111,11 @@ def render(name, mist=(60, 2500), haze=.45, paint=9, sunsize=1.2):
             if s.name == 'Uniformity': s.default_value = 4
             if s.name == 'Sharpness': s.default_value = .6
         t.links.new(last, k.inputs['Image']); last = k.outputs[0]
+    gla = t.nodes.new('CompositorNodeGlare'); print('GLARE', [(i.name, getattr(i, 'default_value', None)) for i in gla.inputs], flush=True) # soft glow around lit windows
+    for i in gla.inputs:
+        v = {'Type': 'Bloom', 'Threshold': 1.4, 'Strength': .55, 'Size': .45, 'Saturation': 1.}.get(i.name)
+        if v is not None: i.default_value = v
+    t.links.new(last, gla.inputs['Image']); last = gla.outputs[0]
     m = t.nodes.new('ShaderNodeMath'); m.operation = 'MULTIPLY_ADD'; m.inputs[1].default_value = -haze; m.inputs[2].default_value = 1; t.links.new(rl.outputs['Mist'], m.inputs[0])
     sa = t.nodes.new('CompositorNodeSetAlpha'); 
     for s in sa.inputs:

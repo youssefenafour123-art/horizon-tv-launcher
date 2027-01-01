@@ -42,6 +42,8 @@ public class MainActivity extends Activity {
 
     static volatile MainActivity current; // for the updater's progress messages
     private WebView web;
+    private Splash splash;
+    private boolean resumed;
     private BroadcastReceiver packageReceiver;
     private String pendingJs;
     private String userAgent;
@@ -51,7 +53,19 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         current = this;
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        // warm the app list and banners off the main thread while the page boots
+        new Thread(() -> { try { Apps.list(this); } catch (Exception ignored) { } }, "apps-warmup").start();
 
+        // the wallpaper first; loading the web engine holds up the screen for half a second, so it starts once the picture is up
+        android.widget.FrameLayout root = new android.widget.FrameLayout(this);
+        root.setBackgroundColor(Color.BLACK);
+        splash = new Splash(this, () -> { if (!isFinishing() && !isDestroyed()) boot(root); });
+        root.addView(splash);
+        setContentView(root);
+        hideSystemUi();
+    }
+
+    private void boot(android.widget.FrameLayout root) {
         web = new WebView(this);
         web.setBackgroundColor(Color.BLACK);
         web.setFocusable(true);
@@ -67,7 +81,6 @@ public class MainActivity extends Activity {
         s.setGeolocationEnabled(true);
         s.setAllowFileAccess(false);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
-        s.setOffscreenPreRaster(true); // keep tiles rasterized: no blank flashes when sliding the app row
 
         userAgent = s.getUserAgentString();
         web.addJavascriptInterface(new Bridge(this), "Horizon");
@@ -117,14 +130,12 @@ public class MainActivity extends Activity {
             }
         });
 
-        // warm the app list and banners off the main thread while the page boots
-        new Thread(() -> { try { Apps.list(this); } catch (Exception ignored) { } }, "apps-warmup").start();
-
-        setContentView(web);
-        hideSystemUi();
+        root.addView(web, 0); // under the picture
         pendingJs = orderJs(getIntent());
         web.loadUrl(START);
         web.requestFocus();
+        // onResume() has already passed. Timers are shared by every page in the app, so an earlier pause would leave this one frozen
+        if (resumed) { web.onResume(); web.resumeTimers(); } else web.onPause();
 
         if (Build.VERSION.SDK_INT >= 23 && !hasLocation()) {
             requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION}, 1);
@@ -243,6 +254,22 @@ public class MainActivity extends Activity {
         return r;
     }
 
+    /** the page has painted: fade the start picture out once that frame has really reached the screen */
+    void splashDone() {
+        final Splash s = splash;
+        splash = null;
+        if (s == null) return;
+        if (web == null || Build.VERSION.SDK_INT < 23) { s.leave(); return; }
+        web.postVisualStateCallback(1, new WebView.VisualStateCallback() {
+            @Override public void onComplete(long id) {
+                android.util.Log.d("Horizon", "HZBOOT on screen");
+                s.postDelayed(s::leave, 60);
+                // keep tiles rasterized: no blank flashes when sliding the app row (after the start, it would hold up the first frame)
+                s.postDelayed(() -> { if (web != null) web.getSettings().setOffscreenPreRaster(true); }, 1500);
+            }
+        });
+    }
+
     void js(String code) {
         if (web != null) web.post(() -> web.evaluateJavascript(code, null));
     }
@@ -341,6 +368,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        resumed = true;
         hideSystemUi();
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); // back on (after "TV off after ambient mode" let it go)
         if (web == null) return;
@@ -353,6 +381,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
+        resumed = false;
         if (web == null) return;
         // another app is on screen: the wallpaper hands back its working memory (rebuilt in ~65 ms on return)
         web.evaluateJavascript("window.TV && TV.sky && TV.sky.sleep && TV.sky.sleep()", null);

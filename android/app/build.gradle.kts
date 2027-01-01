@@ -16,8 +16,8 @@ android {
         applicationId = "com.horizon.tvlauncher"   // 1.13: new ID, because the key of com.horizon.launcher (up to 1.12) was lost
         minSdk = 24
         targetSdk = 36
-        versionCode = 14
-        versionName = "1.13"
+        versionCode = 15
+        versionName = "1.14"
     }
 
     signingConfigs {

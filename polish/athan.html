@@ -10,8 +10,8 @@ const CALL={akbar:['اللَّهُ أَكْبَرُ اللَّهُ أَكْبَ�
 const SKY={fajr:[['#081034',0,'#1b2c6c',.42,'#6a62a0',.74,'#e39c98',1],['255,176,150',420,.55],.8,'night',['#e0a0b0',.10],.5],
  dhuhr:[['#1b55b4',0,'#3f86d8',.45,'#8dc0f0',.8,'#cfe6fa',1],['255,255,255',1500,.35],0,'day',null,0],
  asr:[['#2b56a4',0,'#5c83c0',.42,'#c9a795',.78,'#ffc27c',1],['255,196,110',1640,.75],0,'low_pm',null,.12],
- maghrib:[['#191f56',0,'#4b3a80',.40,'#b8527a',.74,'#ff8a52',1],['255,140,70',420,.75],.25,'dusk',null,.4],
- isha:[['#030614',0,'#08112e',.45,'#142250',.8,'#25376e',1],['70,110,200',700,.35],1,'night',null,.5]};
+ maghrib:[['#191f56',0,'#4b3a80',.40,'#b8527a',.74,'#ff8a52',1],['255,140,70',420,.75],.25,'dusk',null,.2],
+ isha:[['#030614',0,'#08112e',.45,'#142250',.8,'#25376e',1],['70,110,200',700,.35],1,'night',null,.25]};
 (async()=>{const f=new FontFace('D','local("Aldhabi")');await f.load();document.fonts.add(f);await document.fonts.load('300 64px Outfit');
 const img=async u=>{const i=new Image;i.src=u;await i.decode();return i},cl=await img('/now/wallpapers/live/clouds.webp');document.title='clouds '+cl.width+'x'+cl.height;
 for(const k in PR){const[st,gl,stars,land,tint,bloom]=SKY[k],c=cv(1920,1080),x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,800);for(let i=0;i<st.length;i+=2)g.addColorStop(st[i+1],st[i]);x.fillStyle=g;x.fillRect(0,0,1920,1080);

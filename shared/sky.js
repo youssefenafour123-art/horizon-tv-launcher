@@ -257,8 +257,10 @@ window.TV = window.TV || {};
       c.globalAlpha = 1;
       if (mask) { c.globalAlpha = .85 - st.night * .6; c.drawImage(mask, 0, 0, W, H); c.globalAlpha = 1; mask.close(); }
       if (!lapse) dropLand();      // the next repaint is minutes or hours away
-      paintWeather(c); paintScrim(c); landReady = landDirty = dirty = true;
-    }).catch(() => { landReady = true; console.log('HZSKY land missing ' + sc.land); });
+      paintWeather(c); paintScrim(c); landReady = landDirty = dirty = landSeen = true;
+      // what the TV shows at the very start, before this page exists (see MainActivity.splash)
+      if (!lapse && window.Horizon && Horizon.splash) Horizon.splash([sc.land + '-' + (t > .5 ? b : a), ...['z', 'u', 'h'].map(k => st.p[k].map(Math.round).join()), hz()].join('|'));
+    }).catch(() => { landReady = landSeen = true; console.log('HZSKY land missing ' + sc.land); });
   }
   const aiReady = new Set();       // which AI paintings you have added (checked once at start)
 
@@ -271,20 +273,67 @@ window.TV = window.TV || {};
     if (!wx) return;
     const g = gloom(), { p, night } = st;
     c.globalCompositeOperation = 'source-atop';
-    if (g > .05) { c.fillStyle = css(mix(p.h, [40, 48, 66], .55), .34 * g); c.fillRect(0, 0, W, H); }
+    if (g > .05) { c.fillStyle = css(mix(p.h, [34, 44, 70], .6), .15 * g); c.fillRect(0, 0, W, H); }
     if (wx.snow) { const s = c.createLinearGradient(0, 560, 0, H), w = .34 * wx.snow * (1 - night * .7); s.addColorStop(0, css([236, 242, 252], w * .5)); s.addColorStop(1, css([236, 242, 252], w)); c.fillStyle = s; c.fillRect(0, 560, W, H - 560); }
     c.globalCompositeOperation = 'source-over';
-    const f = Math.max(wx.fog, wx.rain * .3, wx.snow * .35);
+    const f = Math.max(wx.fog, wx.snow * .3);
+    if (wx.rain) { const y = hz(), m = c.createLinearGradient(0, y - 330, 0, y + 130), v = .34 * wx.rain; m.addColorStop(0, css(p.h, 0)); m.addColorStop(.62, css(p.h, v)); m.addColorStop(1, css(p.h, 0)); c.globalCompositeOperation = 'source-atop'; c.fillStyle = m; c.fillRect(0, y - 330, W, 460); c.globalCompositeOperation = 'source-over'; } // rain hides what is far away, not the foreground
     if (f > .05) { const m = c.createLinearGradient(0, 180, 0, H), h = mix(p.h, [205, 212, 222], .35 * (1 - night)); m.addColorStop(0, css(h, .4 * wx.fog)); m.addColorStop(.5, css(h, .82 * f)); m.addColorStop(1, css(h, .5 * f)); c.fillStyle = m; c.fillRect(0, wx.fog ? 0 : 180, W, H); }
   }
   const drops = (() => { const r = rng(12); return Array.from({ length: 120 }, () => [r(), r(), .6 + r() * .4, r() * 6.28]); })();
+  /* Rain with depth. Far away it is a fine veil (one prepared picture, sliding down); nearer, single drops fall at their own
+     speed to their own spot on the ground and splash there; a few large ones pass close by, out of focus. Every fall starts
+     somewhere new, and the rain swells and eases like real showers. */
+  let veil = null, streak = null;
+  const hash = (i, n) => { const v = Math.sin(i * 127.1 + n * 311.7) * 43758.5453; return v - Math.floor(v); };
+  function makeRain() {
+    const r = rng(21);
+    veil = document.createElement('canvas'); veil.width = 960; veil.height = 540;
+    let g = veil.getContext('2d'); g.lineCap = 'round';
+    for (let i = 0; i < 620; i++) {
+      const x = r() * 960, y = r() * 540, l = 9 + r() * 17, a = .08 + r() * r() * .34;
+      g.strokeStyle = `rgba(214,226,244,${a})`; g.lineWidth = .5 + r() * .45; g.beginPath();
+      for (const dx of [0, 960, -960]) for (const dy of [0, -540]) { g.moveTo(x + dx, y + dy); g.lineTo(x + dx - l * .07, y + dy + l); }   // wraps at the edges, so it repeats without a seam
+      g.stroke();
+    }
+    streak = document.createElement('canvas'); streak.width = 8; streak.height = 128;   // a drop blurred by its own speed: nothing at the tail, brightest near the head
+    g = streak.getContext('2d');
+    for (let x = 0; x < 8; x++) { const e = Math.exp(-(((x - 3.5) / 1.7) ** 2)), f = g.createLinearGradient(0, 0, 0, 128); f.addColorStop(0, 'rgba(222,232,248,0)'); f.addColorStop(.7, `rgba(222,232,248,${.5 * e})`); f.addColorStop(.94, `rgba(236,243,255,${e})`); f.addColorStop(1, 'rgba(236,243,255,0)'); g.fillStyle = f; g.fillRect(x, 0, 1, 128); }
+  }
+  function drawRain(t) {
+    if (!veil) makeRain();
+    const r = wx.rain, dim = 1 - st.night * .35, swell = .82 + .18 * Math.sin(t * .37) * Math.sin(t * .13 + 2);
+    // the veil
+    const off = (t * 620) % 1080, side = -(t * 43) % 1920;
+    ctx.globalAlpha = (.34 + .5 * r) * dim * swell;
+    for (const x of [side, side + 1920]) for (const y of [off - 1080, off]) if (x < W && y < H) ctx.drawImage(veil, x, y, W, H);
+    // single drops, and their splash where they land
+    ctx.save(); ctx.transform(1, 0, -.07, 1, 0, 0);
+    const n = Math.round((26 + 90 * r) * swell), hits = [];
+    for (let i = 0; i < n; i++) {
+      const z = drops[i % 120][2] * 2.5 - 1.5, land = 690 + 360 * z * z + drops[i % 120][1] * 40, v = 1150 + 850 * z, fall = (land + 160) / v, T = fall + .22, q = t / T + drops[i % 120][0], c = Math.floor(q), at = (q - c) * T;
+      const x = hash(i, c) * (W + 140) + land * .07 - 20, l = 34 + 62 * z;
+      if (at < fall) { ctx.globalAlpha = (.16 + .30 * z) * dim; ctx.drawImage(streak, x, at * v - 160, 1.6 + 1.9 * z, l); }
+      else hits.push(x - land * .07, land, (at - fall) / .22, z);
+    }
+    // a few close to the eye
+    for (let i = 0, m = Math.round(2 + 7 * r); i < m; i++) {
+      const T = .62 + .5 * hash(i, 7), q = t / T + hash(i, 3), c = Math.floor(q);
+      if (hash(i, c + 50) > .55) continue;
+      ctx.globalAlpha = .10 * dim; ctx.drawImage(streak, hash(i, c) * (W + 140), (q - c) * 1700 - 420, 9 + 5 * hash(i, 5), 330);
+    }
+    ctx.restore();
+    ctx.strokeStyle = 'rgb(220,231,248)'; ctx.lineWidth = 1;
+    for (let i = 0; i < hits.length; i += 4) {
+      const [x, y, k, z] = hits.slice(i, i + 4), w = (2 + 9 * k) * (.5 + .6 * z);
+      ctx.globalAlpha = (1 - k) * (.22 + .3 * z) * dim; ctx.beginPath(); ctx.ellipse(x, y, w, w * .3, 0, 0, 6.3); ctx.moveTo(x - w * .5, y - 2); ctx.lineTo(x - w * .8, y - 2 - 7 * k * z); ctx.moveTo(x + w * .5, y - 2); ctx.lineTo(x + w * .9, y - 2 - 6 * k * z); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
   function drawFalling(t) {
     if (!wx || !(wx.rain || wx.snow)) return;
-    if (wx.rain) {
-      ctx.strokeStyle = 'rgba(206,220,240,' + (.34 - st.night * .12) + ')'; ctx.lineWidth = 1.6; ctx.beginPath();
-      for (let i = 0, n = 40 + wx.rain * 80; i < n; i++) { const [a, b, z] = drops[i], y = ((b + t * 1.15 * z) % 1) * (H + 80) - 60, x = (a * 1.1 * W) - y * .12, l = 44 * z; ctx.moveTo(x, y); ctx.lineTo(x - l * .12, y + l); }
-      ctx.stroke();
-    } else {
+    if (wx.rain) { drawRain(t); return; }
+    {
       ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath();
       for (let i = 0, n = 50 + wx.snow * 70; i < n; i++) { const [a, b, z, q] = drops[i], y = ((b + t * .07 * z) % 1) * (H + 20) - 10, x = a * W + Math.sin(t * .6 + q) * 26, s = 1.4 + z * z * 2.6; ctx.moveTo(x + s, y); ctx.arc(x, y, s, 0, 6.3); }
       ctx.fill();
@@ -400,7 +449,7 @@ window.TV = window.TV || {};
     const evening = sm.sun.az > 180 ? 1 : 0;
     const eBlend = st ? st.evening + (evening - st.evening) * .2 : evening;
     const p = palette(sm.sun.alt, eBlend), gl = gloom();
-    if (gl) { for (const k of ['z', 'u', 'h', 'g', 'n']) p[k] = greyed(p[k], gl); p.s *= 1 - gl; }
+    if (gl) { const keep = 1 - .5 * clamp((-sm.sun.alt - 2) / 12, 0, 1); for (const k of ['z', 'u', 'h', 'g', 'n']) p[k] = greyed(p[k], gl * keep); /* a rainy night stays blue, not grey */ p.s *= 1 - gl; }
     const night = clamp((-sm.sun.alt - 2) / 12, 0, 1);
     const warm = clamp(1 - Math.abs(sm.sun.alt - 1) / 9, 0, 1);
     st = { ...sm, p, night, warm, evening: eBlend, date };
@@ -459,6 +508,7 @@ window.TV = window.TV || {};
   const landKey = () => (wx ? [wx.cover, wx.rain, wx.snow, wx.fog].map(v => Math.round(v * 8)).join() : '') + (SCENES[scene].land ? (([a, b, t]) => a + b + Math.round(t * 16))(landLight()) : [q(st.p.n), q(st.p.g), q(st.p.h), Math.round(st.night * 20)].join('|'));
   function paintLand() {
     lastLand = performance.now(); lastLandKey = landKey();
+    if (!SCENES[scene].land && !lapse && window.Horizon && Horizon.splash) Horizon.splash('');   // other wallpapers start without a picture, not with the wrong one
     if (SCENES[scene].src) return paintPhoto(SCENES[scene]);
     if (SCENES[scene].land) return paintRendered(SCENES[scene]);
     landDirty = true;
@@ -602,6 +652,9 @@ window.TV = window.TV || {};
     if (k >= 1) shooting = null;
   }
 
+  // the first complete picture is on screen
+  let first = true, landSeen = false;
+  const shown = () => { if (first) { first = false; document.dispatchEvent(new Event('tv:painted')); } };
   let last = 0;
   function frame(ms) {
     requestAnimationFrame(frame);
@@ -611,7 +664,7 @@ window.TV = window.TV || {};
     const fade = fading(); stepShade(dt);
     if (ms < busyUntil && !fade) return; // navigating: let the UI have every frame
     if (ms - lastSky > (lapse ? 120 : mode === 'still' ? 30000 : 2000)) { lastSky = ms; update(lapse && ms - lastLand > 400); }
-    if (SCENES[scene].src) { if (landDirty || fade) { landDirty = false; ctx.drawImage(landCache, 0, 0); overlayScrim(); } return; }
+    if (SCENES[scene].src) { if (landDirty || fade) { landDirty = false; ctx.drawImage(landCache, 0, 0); overlayScrim(); shown(); } return; }
     if (!landReady) return;              // back from another app: keep the last picture until the land is painted again
     if (mode === 'still' && !lapse) { if (!dirty && !fade) return; dirty = false; }
     const t = (ms - t0) / 1000;
@@ -641,6 +694,7 @@ window.TV = window.TV || {};
     drawLife(t);
     drawFalling(t);
     overlayScrim();
+    if (!SCENES[scene].land || landSeen) shown();
   }
 
   /* ---------- photo mode: your own images per phase ---------- */

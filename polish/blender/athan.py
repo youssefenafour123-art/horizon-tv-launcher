@@ -42,5 +42,5 @@ Mn = people(R)
 for i, (x, y) in enumerate(((-58, 96), (-47, 104), (-38, 90), (-29, 108), (-17, 98), (-9, 88), (-2, 106), (7, 96), (13, 110), (24, 92), (33, 103), (47, 95), (57, 106), (-33, 118), (-12, 119), (4, 119), (70, 98))):
     for k in range(1+(i*7 % 3)): inst(Mn[(i*3+k*5) % 8], (x+k*1.05, y+k*.6, .3), 2.6+R.rand()*1.1, (1.08, 1.0, .74)[k if i % 4 == 0 else k % 2])
 '''+s[b:]
-a = s.index("for p, s in (((-46"); s = s[:a]+"camera(CAM, 33, 880); render('athan', mist=(200, 9000), haze=.5, paint=5)\n"
+a = s.index("for p, s in (((-46"); s = s[:a]+"camera(CAM, 33, 880); STATE['night'] = ((.22, .42, 1), 1.9, 34, -96, (.018, .045, .190), (.045, .105, .340), 1.3, 1., .5); render('athan', mist=(200, 9000), haze=.5, paint=5)\n"
 exec(compile(s, 'athan', 'exec'))

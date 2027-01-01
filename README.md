@@ -7,7 +7,7 @@ watching something else.
 
 ![Horizon at night](docs/screenshots/home-night.jpg)
 
-**[⬇ Download the latest APK](https://github.com/youssefenafour123-art/horizon-tv-launcher/releases/latest/download/Horizon.apk)** · 20 MB · Android 7.0+ · no ads, no tracking, no account
+**[⬇ Download the latest APK](https://github.com/youssefenafour123-art/horizon-tv-launcher/releases/latest/download/Horizon.apk)** · 10 MB · Android 7.0+ · no ads, no tracking, no account
 
 ---
 

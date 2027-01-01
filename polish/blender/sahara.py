@@ -49,4 +49,5 @@ Mn = people(random and np.random.RandomState(2)) # the guide walks ahead, two fo
 for i, y in enumerate((169, 250.5, 254)): x = float(crest(y)); inst(Mn[(4, 0, 2)[i]], (x-.6, y, float(dunes(np.array([x-.6]), np.array([y]))[0])-.05), 0, 1.75)
 STATE['night'] = ((.34, .48, .95), *STATE['night'][1:])
 for k, f, x in (('low_am', .8, 0), ('day', .62, -.12), ('low_pm', .47, 0), ('dusk', .8, 0), ('night', .8, 0)): s = list(STATE[k]); s[1] *= f; s[6] *= .8; s[8] += x; STATE[k] = tuple(s)
+n = list(STATE['night']); n[0:4] = [(.18, .33, 1), 2.9, 20, 80]; STATE['night'] = tuple(n)  # the moon on the near side of the great dune
 camera(CAM, 30); render('sahara', mist=(120, 2200), haze=.5)

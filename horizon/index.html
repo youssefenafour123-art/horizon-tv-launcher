@@ -294,7 +294,7 @@ body.serif .settings-title { font-weight: 400; }
 
 .toast { background: rgba(255,255,255,.96); color: #0b0f1e; font-weight: 500; }
 
-.topbar, .hero, .matches, .timeline, .apps { animation: enter .55s var(--ease) both; }
+.topbar, .hero, .matches, .timeline, .apps { animation: enter .35s var(--ease) both; }
 @keyframes enter { from { opacity: 0; translate: 0 24px; } }
 </style>
 </head>
@@ -363,9 +363,24 @@ body.serif .settings-title { font-weight: 400; }
   // boot timing, read with adb logcat -s Horizon
   requestAnimationFrame(() => requestAnimationFrame(() => console.log('HZBOOT first frame ' + Math.round(performance.now()) + 'ms')));
 
-  let apps = [];
-  const face = a => a.native ? (a.banner ? `<img class="shot" src="/icon/${encodeURIComponent(a.id)}?banner=1" alt="">`
-      : `<span class="glyph"><img src="/icon/${encodeURIComponent(a.id)}" alt=""><span>${a.name}</span></span>`)
+  let apps = [], warm = false;
+  function warmUp() {
+    warm = true;
+    const wait = [...document.querySelectorAll('#track img[data-src]')];
+    const some = () => { for (const im of wait.splice(0, 3)) { im.decoding = 'async'; im.src = im.dataset.src; im.removeAttribute('data-src'); } if (wait.length) setTimeout(some, 60); };
+    some();
+  }
+  const ready = () => { if (window.Horizon && Horizon.ready) Horizon.ready(); };
+  setTimeout(ready, 2500);   // whatever the wallpaper does, the start picture goes
+  document.addEventListener('tv:painted', () => requestAnimationFrame(() => requestAnimationFrame(() => {
+    console.log('HZBOOT picture ' + Math.round(performance.now()) + 'ms');
+    ready();
+    setTimeout(warmUp, 500);
+  })));
+  setTimeout(() => { if (!warm) warmUp(); }, 6000);
+  // pictures of apps that are off screen wait until the home screen is up (data-src): unpacking forty of them held up the start
+  const face = (a, i) => a.native ? (a.banner ? `<img class="shot" ${i > 6 && !warm ? 'data-src' : 'src'}="/icon/${encodeURIComponent(a.id)}?banner=1" alt="">`
+      : `<span class="glyph"><img ${i > 6 && !warm ? 'data-src' : 'src'}="/icon/${encodeURIComponent(a.id)}" alt=""><span>${a.name}</span></span>`)
     : a.logo ? `<span class="logo${a.wide ? ' wide' : ''}" style="--logo:url('${TV.LOGO_CDN}${a.logo}.svg')"></span>`
     : a.mark ? `<span class="mark${a.ar ? ' ar' : ''}">${a.mark}</span>`
     : `<span class="glyph">${TV.icon(a.icon, 44, 1.5)}<span>${a.name}</span></span>`;
@@ -384,7 +399,7 @@ body.serif .settings-title { font-weight: 400; }
       const bg = a.bg || (a.native ? `linear-gradient(145deg, ${deepen(a.color, .75)}, ${deepen(a.color, .3)})` : 'none');
       return `<button class="card${a.sys ? ' sys' : ''}" data-focus ${a.sys ? '' : 'data-hold'} ${i === 0 ? 'data-autofocus' : ''} data-app="${a.id}"
         style="--bg:${bg};--fg:${a.fg || '#fff'};--glow:${glow};--glow-hi:${glow}dd;--glow-mid:${glow}99;--glow-soft:${glow}59">
-        <span class="art">${face(a)}</span>
+        <span class="art">${face(a, i)}</span>
         <span class="mv l">‹</span><span class="mv r">›</span>
       </button>`;
     }).join('');
