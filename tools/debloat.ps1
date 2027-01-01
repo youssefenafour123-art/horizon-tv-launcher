@@ -72,7 +72,7 @@ $LAUNCHERS = @(
   @('com.tcl.cyberui',                      'TCL home'),
   @('com.sony.dtv.tvx',                     'Sony home')
 )
-$HORIZON = 'com.horizon.launcher'
+$HORIZON = 'com.horizon.tvlauncher'
 # never touched, even if you pick them by hand
 $PROTECTED = @('com.android.settings','com.android.tv.settings','com.google.android.gms','com.google.android.gsf','com.android.vending',
   'com.google.android.tungsten.setupwraith','com.android.providers.','com.android.systemui','com.android.bluetooth','com.google.android.katniss',

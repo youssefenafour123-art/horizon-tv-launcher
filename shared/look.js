@@ -20,7 +20,7 @@ window.TV = window.TV || {};
     bold:      { name: 'Bold',      display: 'Bricolage Grotesque', text: 'Bricolage Grotesque', ar: 'Cairo',              track: -0.045,
                  q: 'family=Bricolage+Grotesque:opsz,wght@12..96,200;12..96,300;12..96,400;12..96,500;12..96,700;12..96,800&family=Cairo:wght@300;400;500;600;700' },
   };
-  const SIZES = { m: { name: 'Medium', px: 190 }, l: { name: 'Large', px: 236 }, xl: { name: 'Huge', px: 290 } };
+  const SIZES = { m: { name: 'Medium', px: 190 }, l: { name: 'Large', px: 236 }, xl: { name: 'Huge', px: 268 } };
   const WEIGHTS = { thin: { name: 'Thin', w: 200 }, light: { name: 'Light', w: 300 }, regular: { name: 'Regular', w: 400 }, bold: { name: 'Bold', w: 600 } };
   const ACCENTS = {
     auto: { name: 'Follows the sky' },
@@ -45,6 +45,7 @@ window.TV = window.TV || {};
     r.setProperty('--f-text', `'${f.text}', system-ui, sans-serif`);
     r.setProperty('--f-ar', `'${f.ar}', sans-serif`);
     r.setProperty('--clock-size', (SIZES[s.clockSize] || SIZES.l).px + 'px');
+    r.setProperty('--date-gap', s.clockSize === 'xl' ? '12px' : '28px'); // the largest clock leaves room for the verse
     r.setProperty('--clock-weight', f.serif && f.display === 'Instrument Serif' ? 400 : (WEIGHTS[s.clockWeight] || WEIGHTS.thin).w);
     r.setProperty('--clock-track', f.track + 'em');
     r.setProperty('--accent', s.accent === 'auto' || !ACCENTS[s.accent] ? PHASE_ACCENT[phase] : ACCENTS[s.accent].c);
@@ -62,10 +63,17 @@ window.TV = window.TV || {};
   document.addEventListener('tv:phase', e => { phase = e.detail; if (TV.settings.accent === 'auto') apply(); });
 
   Object.assign(TV.settings, Object.assign({
-    font: 'modern', clockSize: 'l', clockWeight: 'thin', accent: 'auto', seconds: true,
-    greeting: true, verse: true, verseEvery: 30, appOrder: [], timeline: true, idle: 1, tvOff: 30, wallMode: 'live', dim: 0, parallax: !window.Horizon, // parallax moves the whole screen: off by default on the TV
+    font: 'modern', clockSize: 'l', clockWeight: 'light', accent: 'auto', seconds: false,
+    greeting: true, verse: true, verseEvery: 30, appOrder: [], timeline: true, idle: 1, tvOff: 30, wallMode: 'live', weather: true, dim: 0, parallax: !window.Horizon, // parallax moves the whole screen: off by default on the TV
     matches: true, matchComps: {}, photoEvery: 60, athanVol: 1, athanOn: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true },
   }, TV.settings));
+
+  // the star clock (1.13) reads better a little thicker and without the seconds: switched once, both stay in Settings
+  if (TV.settings.clockLook !== 2) {
+    if (TV.settings.clockWeight === 'thin') TV.settings.clockWeight = 'light';
+    Object.assign(TV.settings, { seconds: false, clockLook: 2 });
+    TV.store.set('settings', TV.settings);
+  }
 
   TV.look = { FONTS, SIZES, WEIGHTS, ACCENTS, apply };
 })();

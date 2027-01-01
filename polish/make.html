@@ -1,0 +1,15 @@
+<!DOCTYPE html><meta charset=utf-8><body style="background:#345"><script>window.Horizon=undefined</script><script src="/now/shared/prayer.js"></script>
+<script>(async()=>{
+const src=await (await fetch('/now/shared/launcher.js')).text(),V=eval('['+src.match(/const VERSES = \[([\s\S]*?)\n  \];/)[1]+']');
+const f=new FontFace('D','local("Aldhabi")');await f.load();document.fonts.add(f);
+const save=async(c,n)=>fetch('/save/'+n+'.png',{method:'POST',body:await new Promise(r=>c.toBlob(r))});
+const S=150,TOP=190,BOT=110,info=[];
+for(let i=0;i<V.length;i++){const c=document.createElement('canvas');c.width=2400;c.height=TOP+BOT+60;const x=c.getContext('2d',{willReadFrequently:true});x.font=S+'px D';x.direction='rtl';x.textAlign='center';x.fillStyle='#fff';x.fillText(V[i].ar,1200,TOP+30);
+ const d=x.getImageData(0,0,c.width,c.height).data;let a=1e9,b=0,t=1e9,m=0;for(let y=0;y<c.height;y++)for(let q=0;q<c.width;q++)if(d[(y*c.width+q)*4+3]>8){a=Math.min(a,q);b=Math.max(b,q);t=Math.min(t,y);m=Math.max(m,y)}
+ info.push([a,b,t,m]);V[i].c=c}
+const T=Math.min(...info.map(v=>v[2])),M=Math.max(...info.map(v=>v[3]));
+for(let i=0;i<V.length;i++){const [a,b]=info[i],o=document.createElement('canvas');o.width=b-a+5;o.height=M-T+5;o.getContext('2d').drawImage(V[i].c,2-a,2-T);await save(o,'v-'+String(i+1).padStart(2,'0'));o.style.cssText='display:inline-block;height:70px;margin:4px 20px';document.body.append(o)}
+const im=new Image;im.src='/now/wallpapers/live/koutoubia-day.webp';await im.decode();const c=document.createElement('canvas');c.width=960;c.height=540;const x=c.getContext('2d');x.drawImage(im,0,0,960,540);const D=x.getImageData(0,0,960,540),p=D.data;
+for(let i=0;i<p.length;i+=4){const y=(i/4/960|0)*2,[r,g,b,a]=p.slice(i,i+4),cool=Math.min(1,Math.max(0,(b-r+14)/22)),L=(r+g+b)/3;const k=cool*Math.min(1,Math.max(0,(L-50)/50))*Math.min(1,Math.max(0,(690-y)/70));p[i]=238;p[i+1]=244;p[i+2]=253;p[i+3]=a*k*Math.min(1,.45+L/300)}
+x.putImageData(D,0,0);await save(c,'snow');c.style.cssText='display:block;width:700px';document.body.append(c);document.title='saved '+(M-T)+' '+Math.max(...info.map(v=>v[1]-v[0]));
+})()</script>

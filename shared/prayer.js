@@ -15,6 +15,8 @@ window.TV = window.TV || {};
     tunisia:  { name: 'Tunisia',                     fajr: 18,   isha: 18,   adj: {} },
     turkey:   { name: 'Turkey (Diyanet)',            fajr: 18,   isha: 17,   adj: { sunrise: -7, dhuhr: 5, asr: 4, maghrib: 7 } },
     france:   { name: 'France (UOIF 12°)',           fajr: 12,   isha: 12,   adj: {} },
+    // follows a mosque's printed timetable: checked against ten real dates (November to January), within a minute or so
+    mosque:   { name: 'Mosque timetable (16°)',      fajr: 16,   isha: 16,   adj: { dhuhr: 5, asr: 6, maghrib: 8 } },
   };
 
   const COUNTRY_METHOD = {

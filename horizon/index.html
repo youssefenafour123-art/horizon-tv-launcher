@@ -46,36 +46,38 @@ body.idle .scrim { opacity: .3; }
 body.idle .ui.fade { opacity: 0; transform: translateY(26px); pointer-events: none; }
 body.athan-on .ui { opacity: 0; }
 
-/* ---------- matches of the day: a quiet card under the prayer card (static paint: costs nothing per frame) ---------- */
-.matches { position: absolute; right: 96px; top: 160px; width: 600px; border-radius: 34px; transition: transform .35s var(--spring); }
-.matches .mcore { padding: 20px 28px 14px; border-radius: 34px; background: linear-gradient(160deg, rgba(22,26,48,.6), rgba(8,10,22,.5)); box-shadow: inset 0 0 0 1px var(--hair); }
-.matches.is-focused { transform: scale(1.025); }
-.matches.is-focused .mcore { box-shadow: inset 0 0 0 2px rgba(255,255,255,.92), 0 0 30px rgba(255,255,255,.12); }
+/* ---------- matches of the day: small while you look at the picture (live games, your teams, the next one),
+   the whole list when you select it (static paint: costs nothing per frame) ---------- */
+.matches { position: absolute; right: 96px; top: 140px; width: 680px; border-radius: 34px; transition: transform .35s var(--spring); }
+.matches .mcore { padding: 18px 26px 10px; border-radius: 34px; background: linear-gradient(160deg, rgba(14,17,38,.64), rgba(8,10,24,.54)); box-shadow: inset 0 0 0 1px var(--hair); }
+.matches:not(.is-focused) .more { display: none; }
+.matches.is-focused .mcore { background: rgba(12,15,32,.9); box-shadow: inset 0 0 0 2px rgba(255,255,255,.92), 0 0 30px rgba(255,255,255,.12); }
 .matches.empty, body.no-matches .matches { display: none; }
 .mhead { display: flex; justify-content: space-between; align-items: center; height: 28px; margin-bottom: 6px; }
-.mhead .mmore { font-size: 15px; color: var(--ink-3); letter-spacing: .04em; }
-.mrow { display: grid; grid-template-columns: 86px 1fr 74px 1fr 56px; align-items: center; height: 38px; font-size: 22px; font-variant-numeric: tabular-nums; }
-.mrow .t { font-size: 17px; color: var(--ink-2); letter-spacing: .02em; }
-.mrow .t.live { color: #ff7a7a; font-weight: 600; }
-.mrow .t.live::before { content: ''; display: inline-block; width: 7px; height: 7px; margin: 0 7px 2px 0; border-radius: 50%; background: #ff5a5a; box-shadow: 0 0 8px #ff5a5a; vertical-align: middle; }
+.mhead .eyebrow { font-size: 21px; letter-spacing: 0; text-transform: none; color: var(--ink); }
+.mhead .mmore { font-size: 18px; color: var(--ink-2); }
+.matches.is-focused .mmore.cnt { display: none; }
+.mrow { display: grid; grid-template-columns: 84px 1fr 104px 1fr; align-items: center; height: 59px; font-size: 23px; font-variant-numeric: tabular-nums; }
+.mcore .mrow + .mrow { border-top: 1px solid rgba(255,255,255,.09); }
+.matches.is-focused .dense .mrow { height: 43px; }
+.matches.is-focused .dense .mrow img { width: 32px; height: 32px; }
+.matches.is-focused .dense .mrow .sc { font-size: 24px; }
+.mrow .t { font-size: 20px; color: var(--ink-2); }
+.mrow .t.live { justify-self: start; min-width: 62px; padding: 3px 9px; border-radius: 12px; text-align: center; background: #d9152b; color: #fff; font-weight: 600; }
 .mrow .h, .mrow .a { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .mrow .h { justify-content: flex-end; }
-.mrow b { font-weight: 500; letter-spacing: .03em; }
-.mrow img { width: 28px; height: 28px; object-fit: contain; flex: none; }
-.mrow .sc { text-align: center; font-weight: 600; color: var(--ink); }
-.mrow.pre .sc { color: var(--ink-3); font-weight: 400; }
-.mrow .tag { text-align: right; font-size: 13px; font-weight: 600; letter-spacing: .12em; color: var(--ink-3); }
-.mrow.mar .tag { font-size: 19px; letter-spacing: 0; }
+.mrow b { font-weight: 500; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.mrow img { width: 42px; height: 42px; object-fit: contain; flex: none; }
+.mrow .sc { text-align: center; font-size: 30px; font-weight: 600; color: var(--ink); }
+.mrow.pre .sc { font-size: 25px; font-weight: 500; }
+.mrow.post .sc { color: var(--ink-2); }
 .mrow.fav b { color: var(--accent); font-weight: 600; }   /* Morocco and Real Madrid */
-.mrow.next .sc { color: var(--ink-2); font-weight: 500; font-size: 18px; }
 
 /* tabs (only on F1 race weekends) */
-.mtabs { display: flex; gap: 22px; font-size: 15px; font-weight: 500; letter-spacing: .22em; text-transform: uppercase; color: var(--ink-3); }
+.mtabs { display: flex; gap: 22px; font-size: 21px; font-weight: 500; color: var(--ink-3); }
 .mtabs b { font-weight: 500; transition: color .2s; }
 .mtabs b.on { color: var(--ink); }
 .mtabs .dot { display: inline-block; width: 7px; height: 7px; margin: 0 0 2px 8px; border-radius: 50%; background: #ff5a5a; vertical-align: middle; }
-.matches.is-focused .mhint { opacity: 1; }
-.mhint { font-size: 14px; color: var(--ink-3); opacity: 0; transition: opacity .2s; }
 
 /* F1 tab: race weekend schedule; the car crosses once when the tab opens (transform + opacity only) */
 .f1top { display: flex; justify-content: space-between; align-items: flex-start; margin: 4px 0 2px; }
@@ -115,15 +117,18 @@ body.serif .mtitle { font-weight: 400; }
 .mgroup { margin-bottom: 26px; }
 .mgroup h3 { display: flex; align-items: center; gap: 14px; margin: 0 0 6px; font-size: 15px; font-weight: 500; letter-spacing: .22em; text-transform: uppercase; color: var(--ink-2); }
 .mgroup h3 span { font-size: 13px; letter-spacing: .12em; padding: 4px 10px; border-radius: 8px; background: rgba(255,255,255,.1); color: var(--ink); }
-.mlist .mrow { grid-template-columns: 100px 1fr 84px 1fr; height: 48px; font-size: 23px; border-bottom: 1px solid rgba(255,255,255,.05); }
-.mlist .mrow img { width: 32px; height: 32px; }
+.mlist .mrow { grid-template-columns: 84px 1fr 96px 1fr; height: 52px; border-bottom: 1px solid rgba(255,255,255,.05); }
+.mlist .mrow img { width: 36px; height: 36px; }
+.mlist .mrow .sc { font-size: 26px; }
+.mlist .mrow.pre .sc { font-size: 23px; }
 .mempty { margin: 80px auto; font-size: 24px; color: var(--ink-3); }
 .mfoot { margin-top: 14px; font-size: 15px; color: var(--ink-3); }
 
 /* ---------- top bar ---------- */
 .topbar { position: absolute; left: 96px; right: 96px; top: 54px; display: flex; justify-content: space-between; align-items: center; }
-.greet { display: flex; align-items: center; gap: 16px; font-size: 22px; color: var(--ink); transition: opacity .6s var(--ease); }
-.greet .ar { font-size: 21px; color: var(--ink-3); }
+.greet, .date, .verse .en, .chip.text { text-shadow: 0 1px 12px rgba(8,10,30,.6); }
+.greet { display: flex; align-items: center; gap: 16px; font-size: 25px; font-weight: 500; color: var(--ink); transition: opacity .6s var(--ease); }
+.greet .ar { font-size: 24px; font-weight: 400; color: var(--ink-2); }
 .greet .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); transition: background 2s, box-shadow 2s; }
 body.no-greeting .greet { opacity: 0; }
 .chips { display: flex; gap: 12px; align-items: center; }
@@ -133,56 +138,80 @@ body.no-greeting .greet { opacity: 0; }
 .chip[hidden] { display: none; }
 .chip.upd { background: var(--accent); color: #0b0f1e; box-shadow: none; font-weight: 500; }
 .chip.is-focused { background: #fff; color: #0b0f1e; transform: scale(1.08); }
-.chip.text { background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; color: var(--ink-2); padding: 0 6px; }
+.chip.text { background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; color: var(--ink); padding: 0 6px; }
+.chip.text:empty { display: none; }
 .chip.text.off { color: #ff9b8a; }
 
 /* ---------- hero clock ---------- */
 .hero { position: absolute; left: 96px; top: 160px; }
-.clock { font-family: var(--f-display); display: flex; align-items: flex-start; font-size: var(--clock-size); font-weight: var(--clock-weight); letter-spacing: var(--clock-track); line-height: .84; font-variant-numeric: tabular-nums lining-nums; text-shadow: 0 6px 60px rgba(0,0,0,.2); transition: font-size .6s var(--ease); }
+.clock { font-family: var(--f-display); display: flex; align-items: flex-start; font-size: var(--clock-size); font-weight: var(--clock-weight); letter-spacing: var(--clock-track); line-height: .84; font-variant-numeric: tabular-nums lining-nums; text-shadow: 0 2px 6px rgba(8,10,30,.22), 0 10px 60px rgba(8,10,30,.4); transition: font-size .6s var(--ease); }
 .clock .sec, .clock .ap { font-family: var(--f-text); font-size: calc(var(--clock-size) * .155); font-weight: 300; letter-spacing: 0; margin: calc(var(--clock-size) * .09) 0 0 16px; }
 .clock .sec { color: var(--ink-3); width: 2.2ch; }
+/* the digits take the light of the scene (the accent) and the colon is two gold stars; at each new minute the digits that
+   change roll up and the stars make an eighth of a turn. Nothing moves in between. */
+.clock .hm { display: flex; isolation: isolate; letter-spacing: calc(var(--clock-track) + .025em); }
+.clock .dg { position: relative; display: block; }
+.clock u { display: block; position: relative; text-decoration: none; }
+.clock u.old { position: absolute; left: 0; top: 0; }
+.clock u::before { content: attr(data-c); position: absolute; left: 0; top: 0; z-index: -1; color: transparent; text-shadow: 0 2px 8px rgba(8,10,30,.42); } /* only its shadow: a shadow on see-through letters would cover them */
+.clock u i { display: block; position: relative; font-style: normal; padding: .08em .08em .08em .04em; margin: -.08em -.08em -.08em -.04em; text-shadow: none; color: transparent;
+  background: linear-gradient(#fff 32%, var(--accent) 98%); -webkit-background-clip: text; background-clip: text; }
+.clock .cs { display: flex; flex-direction: column; justify-content: center; gap: .19em; height: .84em; margin: 0 .09em 0 .125em; }
+.clock .cs i { width: .145em; height: .145em; background: #ffd67e; clip-path: polygon(50% 0,62% 21%,85% 15%,79% 38%,100% 50%,79% 62%,85% 85%,62% 79%,50% 100%,38% 79%,15% 85%,21% 62%,0 50%,21% 38%,15% 15%,38% 21%); }
 .clock .ap { color: var(--ink-2); }
 body.serif .clock .ap, body.serif .clock .sec { font-family: var(--f-display); font-style: italic; }
 body.no-seconds .clock .sec { display: none; }
-.date { margin-top: 28px; font-size: 30px; font-weight: 300; letter-spacing: -.01em; display: flex; align-items: center; gap: 16px; }
+.date { margin-top: var(--date-gap, 28px); font-size: 34px; font-weight: 400; letter-spacing: -.01em; display: flex; align-items: center; gap: 16px; }
 .date i { width: 5px; height: 5px; border-radius: 50%; background: var(--ink-3); }
-.date span { color: var(--ink-2); }
+.date span { color: var(--ink); }
 .verse.out { opacity: 0; translate: 0 10px; }
-.verse { transition: opacity .45s var(--ease), translate .45s var(--ease), border-color 2s; margin-top: 34px; max-width: 720px; display: flex; flex-direction: column; gap: 4px; padding-left: 22px; border-left: 2px solid var(--accent); transition: border-color 2s; }
-.verse .ar { font-size: 30px; line-height: 1.75; text-align: left; }
-.verse .en { font-size: 19px; color: var(--ink-2); font-weight: 300; }
-.verse .en b { font-weight: 400; color: var(--ink-3); margin-left: 8px; }
+.verse { transition: opacity .45s var(--ease), translate .45s var(--ease); margin-top: 8px; max-width: 1180px; }
+/* written in Al-Dhabi calligraphy, one picture per verse (assets/verses) */
+.verse img { display: block; height: 134px; width: auto; margin-left: -4px; filter: drop-shadow(0 2px 8px rgba(8,10,30,.5)); }
+.verse .en { margin-top: 6px; font-size: 27px; color: var(--ink); }
+.verse .en b { font-weight: 400; color: var(--ink-2); margin-left: 10px; }
 body.no-verse .verse { display: none; }
 
-/* ---------- next prayer ---------- */
-
 /* ---------- day timeline ---------- */
-.timeline { position: absolute; left: 96px; right: 96px; top: 664px; height: 96px; transition: opacity .6s var(--ease); }
+.timeline { position: absolute; left: 96px; right: 96px; top: 640px; height: 130px; transition: opacity .6s var(--ease); }
 body.no-timeline .timeline { opacity: 0; }
-.timeline .rail { position: absolute; left: 0; right: 0; top: 66px; height: 2px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.28) 5%, rgba(255,255,255,.28) 95%, transparent); }
-.timeline .done { position: absolute; left: 0; top: 66px; width: 100%; height: 2px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.95) 5%); transform-origin: 0 50%; }
-.node { position: absolute; top: 0; transform: translateX(-50%); text-align: center; width: 180px; }
-.node .t { font-family: var(--f-display); font-size: 28px; font-weight: 300; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
-.node .n { font-size: 14px; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-3); margin-top: 3px; }
-.node .d { position: absolute; left: 50%; top: 60px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: rgba(8,10,22,.8); box-shadow: inset 0 0 0 2px rgba(255,255,255,.6); transition: background .4s, box-shadow .4s, transform .5s var(--spring); }
-.node.past .d { background: #fff; box-shadow: none; }
-.node.past .t { color: var(--ink-2); }
-.node.next .d { background: var(--accent); box-shadow: 0 0 0 6px rgba(255,255,255,.16), 0 0 24px var(--accent); transform: scale(1.2); }
-.node.next .n { color: var(--accent); }
-.node.next .t { font-weight: 400; }
-.node.sun .t { color: var(--ink-2); font-size: 23px; }
-.now { position: absolute; left: 0; top: 60px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 5px rgba(255,255,255,.18), 0 0 20px #fff; transition: opacity .4s; }
+.timeline .rail { position: absolute; left: 0; right: 0; top: 92px; height: 3px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.42) 5%, rgba(255,255,255,.42) 95%, transparent); }
+.timeline .done { position: absolute; left: 0; top: 92px; width: 100%; height: 3px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.95) 5%); transform-origin: 0 50%; }
+.node { position: absolute; top: 0; transform: translateX(-50%); text-align: center; width: 190px; text-shadow: 0 1px 10px rgba(8,10,30,.7); }
+/* a soft shade behind each prayer only, so the times stay clear over a minaret or a bright dune */
+.node::before { content: ''; position: absolute; z-index: -1; left: -45px; right: -45px; top: -50px; height: 180px; background: radial-gradient(closest-side, rgba(7,9,24,.44), rgba(7,9,24,.3) 38%, rgba(7,9,24,.1) 72%, transparent); }
+.node .t { font-family: var(--f-display); font-size: 36px; font-weight: 400; line-height: 1.25; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.node .n { font-size: 20px; margin-top: 1px; white-space: nowrap; }
+/* eight-pointed star for each prayer; sunrise is a plain dot */
+.node .d { position: absolute; left: 50%; top: 82px; width: 23px; height: 23px; margin-left: -11.5px; background: #fff; transition: background .4s, transform .5s var(--spring);
+  clip-path: polygon(50% 0,62% 21%,85% 15%,79% 38%,100% 50%,79% 62%,85% 85%,62% 79%,50% 100%,38% 79%,15% 85%,21% 62%,0 50%,21% 38%,15% 15%,38% 21%); }
+.node.past .t, .node.past .n { opacity: .72; }
+.node.next .d { background: var(--accent); transform: scale(1.6); }
+.node.next .n { color: var(--accent); font-weight: 600; }
+.node.next .t { font-weight: 600; }
+.node.sun .t { font-size: 28px; line-height: 1.25; padding-top: 10px; opacity: .8; }
+.node.sun .n { opacity: .8; }
+.node.sun .d { width: 11px; height: 11px; top: 88px; margin-left: -5.5px; border-radius: 50%; clip-path: none; }
+.now { position: absolute; left: 0; top: 86px; width: 15px; height: 15px; margin-left: -7px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 5px rgba(255,255,255,.18), 0 0 20px #fff; transition: opacity .4s; }
+
+/* ---------- ambient mode: the picture, a small clock and the next prayer ---------- */
+.ambient { position: absolute; left: 96px; bottom: 76px; opacity: 0; transition: opacity .3s var(--ease), transform 3s var(--ease); pointer-events: none; text-shadow: 0 1px 4px rgba(6,8,22,.5), 0 2px 26px rgba(6,8,22,.75); }
+body.idle .ambient { opacity: 1; transition: opacity 1.8s var(--ease) .7s, transform 3s var(--ease); }
+body.athan-on .ambient { opacity: 0; transition-delay: 0s; }
+.ambient .ahm { font-family: var(--f-display); font-size: 92px; font-weight: 300; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.ambient .anx { margin-top: 12px; font-size: 27px; }
 
 /* ---------- apps ---------- */
-.apps { position: absolute; left: 0; right: 0; top: 800px; }
-.apps-head { display: flex; justify-content: space-between; align-items: baseline; margin: 0 96px; }
-.apps-head .focus-title { font-size: 20px; color: var(--ink-2); transition: opacity .25s; }
-.view { overflow: hidden; padding: 20px 0 60px; }
+.apps { position: absolute; left: 0; right: 0; top: 792px; }
+.apps-head { height: 32px; margin: 0 96px; }
+.focus-title { font-size: 24px; font-weight: 500; text-shadow: 0 1px 12px rgba(8,10,30,.8); }
+.focus-title i { margin-left: 16px; font-style: normal; font-weight: 400; font-size: 19px; color: var(--ink-2); }
+.view { overflow: hidden; padding: 28px 0 68px; }
 .track { position: relative; display: flex; gap: 26px; padding: 0 96px; width: max-content; transition: transform .42s cubic-bezier(.2,.9,.25,1); will-change: transform; }
 /* cards only scale (a compositor-only move); all focus decoration lives in ONE shared ring + glow that glide between cards */
-.card { position: relative; z-index: 1; width: 272px; height: 153px; flex: none; border-radius: 28px; will-change: transform; transition: transform .34s var(--spring), translate .32s var(--ease), opacity .3s; }
+.card { position: relative; z-index: 1; width: 284px; height: 160px; flex: none; border-radius: 28px; will-change: transform; transition: transform .34s var(--spring), translate .32s var(--ease), opacity .3s; }
 .card .art { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; background: var(--bg); display: flex; align-items: center; justify-content: center;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 0 0 1px rgba(255,255,255,.07); }
+  box-shadow: 0 14px 30px rgba(4,5,18,.4), inset 0 1px 0 rgba(255,255,255,.22), inset 0 0 0 1px rgba(255,255,255,.07); }
 .card .art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(170deg, rgba(255,255,255,.16), transparent 40%); pointer-events: none; }
 .card .logo { width: 46%; height: 44%; background: var(--fg); -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; }
 .card .logo.wide { width: 72%; height: 60%; }
@@ -201,20 +230,21 @@ body.no-timeline .timeline { opacity: 0; }
 body.reorder .card:not(.moving) { opacity: .5; }
 
 /* the shared highlight: fixed size, so moving it is a pure translate; its look is painted once per app color */
-.ring, .glow, .edge { position: absolute; left: 0; top: 0; width: 272px; height: 153px; pointer-events: none; opacity: 0; will-change: transform;
+.ring, .glow, .edge { position: absolute; left: 0; top: 0; width: 284px; height: 160px; pointer-events: none; opacity: 0; will-change: transform;
   transition: transform .34s var(--spring), opacity .2s var(--ease); }
 .ring { z-index: 4; border-radius: 28px; }
-.ring::before { content: ''; position: absolute; inset: -6px; border-radius: 34px; box-shadow: 0 0 0 2px var(--glow-hi), 0 0 24px var(--glow-mid); }
+.ring::before { content: ''; position: absolute; inset: -7px; border-radius: 35px; box-shadow: 0 0 0 4px #fff, 0 0 24px 2px var(--glow-mid); }
 /* a light sweeps around the border twice on arrival: a rotating conic layer UNDER the card, so only its rim shows.
    Rotation and fade run on the GPU compositor (no repaint per frame). */
 .edge { z-index: 0; transition: transform .34s var(--spring); }
 .edge b { position: absolute; inset: -4px; border-radius: 32px; overflow: hidden; }
 .edge i { position: absolute; left: 50%; top: 50%; width: 330px; height: 330px; margin: -165px 0 0 -165px; will-change: transform;
   background: conic-gradient(transparent 0deg, var(--glow) 50deg, #fff 90deg, var(--glow) 130deg, transparent 180deg, var(--glow) 230deg, #fff 270deg, var(--glow) 310deg, transparent 360deg); }
+/* the selected app lights the ground around it in its own color */
 .glow { z-index: 0; }
-.glow::before { content: ''; position: absolute; inset: 20px -10px -50px; border-radius: 50%; background: radial-gradient(closest-side, var(--glow-mid), transparent); }
-.ring.on, .glow.on { opacity: 1; }
-.glow.on { opacity: .75; }
+.glow::before { content: ''; position: absolute; inset: 30px -150px -74px; background: radial-gradient(closest-side, var(--glow-hi), var(--glow-mid) 45%, transparent); }
+.ring.on { opacity: 1; }
+.glow.on { opacity: .8; }
 
 /* ---------- settings ---------- */
 .settings-scrim { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(4,6,14,.15), rgba(4,6,14,.7) 40%); }
@@ -244,22 +274,23 @@ body.serif .settings-title { font-weight: 400; }
 .set-row.is-focused .set-label, .set-row.is-focused.act .set-text { color: rgba(11,15,30,.55); }
 .set-row.is-focused .set-arrow { opacity: .5; }
 
-/* ---------- athan over the live sky ---------- */
-.athan-bg { position: absolute; inset: 0; background: radial-gradient(70% 70% at 50% 50%, rgba(8,10,24,.4), rgba(4,6,14,.88)); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
-.athan-rings i { box-shadow: inset 0 0 0 1.5px var(--accent); opacity: .6; }
-.athan-inner { color: #fff; }
-.athan-kicker { font-family: var(--f-ar); font-size: 30px; color: var(--ink-2); }
-.athan-name-ar { font-family: var(--f-ar); font-size: 170px; font-weight: 500; line-height: 1.4; padding: 0 .3em; }
-.athan-name { font-family: var(--f-display); font-size: 44px; font-weight: 300; letter-spacing: -.02em; }
-.athan-meta { font-size: 22px; color: var(--ink-2); margin-top: 14px; font-variant-numeric: tabular-nums; }
-.athan-progress { color: var(--accent); }
-.athan-hint { position: absolute; bottom: 72px; font-size: 15px; letter-spacing: .24em; text-transform: uppercase; color: var(--ink-3); }
-.athan-inner > * { opacity: 0; transform: translateY(24px); transition: opacity 1s var(--ease), transform 1s var(--ease); }
-.athan-layer.open .athan-inner > * { opacity: 1; transform: none; }
-.athan-layer.open .athan-inner > :nth-child(2) { transition-delay: .12s; }
-.athan-layer.open .athan-inner > :nth-child(3) { transition-delay: .24s; }
-.athan-layer.open .athan-inner > :nth-child(4) { transition-delay: .36s; }
-.athan-layer.open .athan-inner > :nth-child(5) { transition-delay: .48s; }
+/* ---------- athan: the mosque in the light of the prayer, the words as they are called ---------- */
+.athan-bg { position: absolute; inset: 0; width: 1920px; height: 1080px; transform: scale(1.06); transform-origin: 1418px 236px; transition: transform 7s cubic-bezier(.2,.6,.2,1); }
+.athan-layer.open .athan-bg { transform: none; }
+.athan-halo { position: absolute; left: 1098px; top: -84px; width: 640px; height: 640px; opacity: .12; background: radial-gradient(closest-side, rgba(255,206,130,.85), rgba(255,180,96,.34) 30%, rgba(255,160,80,.10) 62%, transparent); transition: opacity .3s linear, transform .3s linear; }
+.athan-inner { display: block; text-align: left; color: #fff; }
+.athan-words { position: absolute; left: 96px; top: 66px; width: 1100px; height: 380px; }
+.athan-meta { position: absolute; left: 96px; top: 438px; font-family: var(--f-display); font-size: 36px; font-weight: 300; color: rgba(255,255,255,.9); font-variant-numeric: tabular-nums; }
+.athan-calls img { position: absolute; left: 96px; top: 524px; width: 1220px; height: 270px; opacity: 0; translate: 0 14px; transition: opacity .6s linear, translate 1s var(--ease); }
+.athan-calls img:not([src]) { display: none; }
+.athan-calls img.on { opacity: 1; translate: none; transition-delay: .25s; }
+.athan-progress { position: absolute; left: 96px; top: 986px; width: 1728px; height: 3px; margin: 0; overflow: visible; background: rgba(255,255,255,.3); color: #ffd67e; }
+.athan-progress b { position: absolute; left: -17px; top: -16px; width: 35px; height: 35px; background: #ffd67e; transition: transform .3s linear;
+  clip-path: polygon(50% 0,62% 21%,85% 15%,79% 38%,100% 50%,79% 62%,85% 85%,62% 79%,50% 100%,38% 79%,15% 85%,21% 62%,0 50%,21% 38%,15% 15%,38% 21%); }
+.athan-hint { position: absolute; right: 96px; top: 1014px; font-size: 24px; color: rgba(255,255,255,.84); }
+.athan-inner > * { opacity: 0; transition: opacity 1s var(--ease); }
+.athan-layer.open .athan-inner > * { opacity: 1; }
+.athan-layer.open .athan-inner > :nth-child(n+2) { transition-delay: .3s; }
 
 .toast { background: rgba(255,255,255,.96); color: #0b0f1e; font-weight: 500; }
 
@@ -278,6 +309,7 @@ body.serif .settings-title { font-weight: 400; }
       <div class="greet"><span class="dot"></span><span id="greet"></span><span class="ar" id="greetAr"></span></div>
       <div class="chips">
         <span class="chip text" id="hijri"></span>
+        <span class="chip text" id="wx"></span>
         <span class="chip text" id="net"></span>
         <button class="chip upd" data-focus id="upd" hidden aria-label="Update Horizon"></button>
         <button class="chip" data-focus id="loc"></button>
@@ -289,11 +321,11 @@ body.serif .settings-title { font-weight: 400; }
     <aside class="matches empty" id="matches" data-focus><div class="mcore" id="mcore"></div></aside>
   </div>
 
-  <div class="ui">
+  <div class="ui fade">
     <section class="hero">
-      <div class="clock"><span id="hm">--:--</span><span class="ap" id="ap"></span><span class="sec" id="sec"></span></div>
+      <div class="clock"><span class="hm" id="hm"></span><span class="ap" id="ap"></span><span class="sec" id="sec"></span></div>
       <div class="date" id="date"></div>
-      <div class="ui fade" style="position:static"><div class="verse" id="verse"></div></div>
+      <div class="verse" id="verse"></div>
     </section>
   </div>
 
@@ -305,10 +337,12 @@ body.serif .settings-title { font-weight: 400; }
     </section>
 
     <section class="apps">
-      <div class="apps-head"><span class="eyebrow">Apps</span><span class="focus-title" id="ftitle"></span></div>
+      <div class="apps-head focus-title" id="ftitle"></div>
       <div class="view"><div class="track" data-track="96" data-group id="track"></div></div>
     </section>
   </div>
+
+  <div class="ambient" id="ambient"><div class="ahm" id="ahm"></div><div class="anx" id="anx"></div></div>
 </div>
 
 <script src="../shared/prayer.js"></script>
@@ -321,6 +355,7 @@ body.serif .settings-title { font-weight: 400; }
 <script src="../shared/updates.js"></script>
 <script src="../shared/settings.js"></script>
 <script src="../shared/sky.js"></script>
+<script src="../shared/weather.js"></script>
 <script>
 (function () {
   const $ = id => document.getElementById(id);
@@ -380,20 +415,20 @@ body.serif .settings-title { font-weight: 400; }
   let moving = null;
   function title(c) {
     if (!c) return '';
-    if (moving) return `Moving ${appOf(c).name}  ·  ◀ ▶ move  ·  ▲ first  ·  OK done`;
-    return appOf(c).name + (appOf(c).sys ? '' : '  ·  OK to open  ·  hold OK to move');
+    if (moving) return `Moving ${esc(appOf(c).name)}<i>◀ ▶ move  ·  ▲ first  ·  OK done</i>`;
+    return esc(appOf(c).name) + (appOf(c).sys ? '' : '<i>hold OK to move</i>');
   }
   $('track').addEventListener('hold', e => {
     const c = e.target.closest('.card'); if (!c || c.classList.contains('sys')) return;
     moving = c; c.classList.add('moving'); document.body.classList.add('reorder'); place(c, true);
-    $('ftitle').textContent = title(c);
+    $('ftitle').innerHTML = title(c);
   }, true);
   function drop() {
     moving.classList.remove('moving'); document.body.classList.remove('reorder'); sweep(null);
     TV.settings.appOrder = cards().filter(c => !c.classList.contains('sys')).map(c => c.dataset.app);
     TV.saveSettings();
     const c = moving; moving = null;
-    $('ftitle').textContent = title(c);
+    $('ftitle').innerHTML = title(c);
   }
   // FLIP: snapshot positions, reorder the DOM, then glide every card from its old spot
   function shift(to) {
@@ -453,7 +488,7 @@ body.serif .settings-title { font-weight: 400; }
   document.addEventListener('tv:focus', e => {
     const c = e.detail.closest('.card');
     place(c);
-    $('ftitle').textContent = title(c);
+    $('ftitle').innerHTML = title(c);
     const k = c ? (cards().indexOf(c) / (apps.length - 1) - .5) : 0;
     if (TV.settings.parallax) $('wall').style.setProperty('--px', `${-k * 34}px`); // on the wallpaper only: no page-wide style recalc
   });
@@ -465,7 +500,7 @@ body.serif .settings-title { font-weight: 400; }
     if (i === verseIdx) return;
     const el = $('verse'), first = verseIdx < 0;
     verseIdx = i;
-    const set = () => { el.innerHTML = `<div class="ar">${v.ar}</div><div class="en">${v.en}<b>${v.ref}</b></div>`; el.classList.remove('out'); };
+    const set = () => { el.innerHTML = `<img src="../assets/verses/${String(i + 1).padStart(2, '0')}.webp" alt="${v.ar}"><div class="en">${v.en}<b>${v.ref}</b></div>`; el.classList.remove('out'); };
     if (first) return set();
     el.classList.add('out'); setTimeout(set, 450);
   }
@@ -500,7 +535,7 @@ body.serif .settings-title { font-weight: 400; }
     span = [L[0].time.getTime() - 50 * 60000, L[5].time.getTime() + 50 * 60000];
     $('nodes').innerHTML = L.map(p => `
       <div class="node${p.salah ? '' : ' sun'}" data-k="${p.key}" style="left:${pos(p.time) * RAIL}px">
-        <div class="t">${TV.fmt.time(p.time)}</div><div class="n">${p.name}</div><span class="d"></span>
+        <div class="t">${TV.fmt.time(p.time)}</div><div class="n" data-n="${p.name}">${p.name}</div><span class="d"></span>
       </div>`).join('');
     $('loc').innerHTML = `${TV.icon('globe', 20)}<span>${s.location.city || 'Location'}</span>`;
     $('hijri').textContent = TV.fmt.hijri(s.now);
@@ -509,10 +544,35 @@ body.serif .settings-title { font-weight: 400; }
   // write to the page only when a value really changed: an unchanged screen costs nothing
   const put = (id, v, html) => { const el = $(id); if (!el || el._v === v) return; el._v = v; if (html) el.innerHTML = v; else el.textContent = v; };
   const setStyle = (id, prop, v) => { const el = $(id); if (!el || el['_' + prop] === v) return; el['_' + prop] = v; el.style[prop] = v; };
+  const wait = ms => { const m = Math.max(1, Math.ceil(ms / 60000)); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`; };
+  let shown = '';
+  function clock(t) {
+    if (t === shown) return;
+    const el = $('hm'), old = shown, same = old.length === t.length; shown = t;
+    el.setAttribute('aria-label', t);
+    const face = c => `<u data-c="${c}"><i>${c}</i></u>`;
+    if (!same) { el.innerHTML = [...t].map(c => c === ':' ? '<span class="cs"><i></i><i></i></span>' : `<span class="dg">${face(c)}</span>`).join(''); return; }
+    const calm = document.hidden || document.body.classList.contains('idle') || document.body.classList.contains('athan-on');
+    [...t].forEach((c, i) => {
+      const box = el.children[i];
+      if (c === ':') {
+        if (!calm) for (const s of box.children) s.animate([{ transform: 'none' }, { transform: 'rotate(45deg)' }], { duration: 900, easing: 'cubic-bezier(.32,.72,0,1)' });
+        return;
+      }
+      if (c === old[i]) return;
+      if (calm) { box.innerHTML = face(c); return; }
+      const out = box.lastElementChild;
+      box.insertAdjacentHTML('beforeend', face(c));
+      out.className = 'old';
+      const o = { duration: 620, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'both' };
+      box.lastElementChild.animate([{ transform: 'translateY(.24em)', opacity: 0 }, { transform: 'none', opacity: 1 }], { ...o, delay: 110, fill: 'backwards' });
+      out.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-.2em)', opacity: 0 }], { ...o, duration: 300, easing: 'ease-in' }).onfinish = () => out.remove();
+    });
+  }
   function onTick(s) {
     const n = s.now, g = TV.greeting(n);
     put('greet', g.en); put('greetAr', g.ar);
-    put('hm', TV.fmt.time(n));
+    clock(TV.fmt.time(n));
     put('ap', TV.fmt.ampm(n));
     put('sec', String(n.getSeconds()).padStart(2, '0'));
     put('date', `${TV.fmt.weekday(n)}<i></i><span>${TV.fmt.dayMonth(n)}</span>`, true);
@@ -523,26 +583,37 @@ body.serif .settings-title { font-weight: 400; }
     document.querySelectorAll('.node').forEach(el => {
       const p = s.list.find(q => q.key === el.dataset.k);
       el.classList.toggle('next', !!p.isNext); el.classList.toggle('past', p.past && !p.isNext);
+      const n = el.querySelector('.n'), text = n.dataset.n + (p.isNext ? ' in ' + wait(p.time - s.now) : '');
+      if (n._v !== text) n.textContent = n._v = text;
     });
+    // ambient mode: the small clock moves a little every few minutes, so nothing stays on the same pixels
+    const up = s.list.find(p => p.isNext), w = TV.weather.current, k5 = Math.floor(n / 300000) % 4;
+    put('ahm', TV.fmt.time(n) + (TV.fmt.ampm(n) ? ' ' + TV.fmt.ampm(n) : ''));
+    put('anx', (up ? `${up.name} ${TV.fmt.time(up.time)}` : '') + (w ? `\u00a0\u00a0·\u00a0\u00a0${TV.weather.text(w)}` : ''));
+    setStyle('ambient', 'transform', `translate(${[0, 22, 44, 22][k5]}px, ${[0, -14, 0, 14][k5]}px)`);
   }
 
   /* ---------- matches of the day ---------- */
   const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  function mrow(m, wide) {
-    const c = TV.matches.comp(m.comp) || { tag: '' };
-    const t = m.next ? `<span class="t">${new Date(m.start).toLocaleDateString('en-GB', { weekday: 'short' })}</span>`
-      : m.state === 'live' ? `<span class="t live">${esc(TV.matches.minute(m))}</span>` : m.state === 'post' ? '<span class="t">FT</span>'
-      : m.state === 'off' ? '<span class="t">PPD</span>' : `<span class="t">${TV.fmt.time(new Date(m.start))}</span>`;
-    const sc = m.next ? TV.fmt.time(new Date(m.start)) : m.state === 'pre' || m.state === 'off' ? '–' : `${esc(m.h.s)}–${esc(m.a.s)}`;
+  function mrow(m, more) {
+    const t = m.state === 'live' ? `<span class="t live">${esc(TV.matches.minute(m))}</span>` : m.state === 'post' ? '<span class="t">FT</span>'
+      : m.state === 'off' ? '<span class="t">PPD</span>' : '<span class="t"></span>';
+    const sc = m.state === 'pre' ? TV.fmt.time(new Date(m.start)) : m.state === 'off' ? '–' : `${esc(m.h.s)}–${esc(m.a.s)}`;
     const img = x => x.logo ? `<img src="${esc(x.logo)}" alt="">` : '';
-    return `<div class="mrow ${m.state}${m.comp === 'mar' ? ' mar' : ''}${m.fav ? ' fav' : ''}${m.next ? ' next' : ''}">${t}<span class="h"><b>${esc(m.h.code)}</b>${img(m.h)}</span><span class="sc">${sc}</span><span class="a">${img(m.a)}<b>${esc(m.a.code)}</b></span>${wide ? '' : `<span class="tag">${c.tag}</span>`}</div>`;
+    const name = x => esc(x.sn || x.n || x.code);
+    return `<div class="mrow ${m.state}${m.fav ? ' fav' : ''}${more ? ' more' : ''}">${t}<span class="h"><b>${name(m.h)}</b>${img(m.h)}</span><span class="sc">${sc}</span><span class="a">${img(m.a)}<b>${name(m.a)}</b></span></div>`;
+  }
+  // small card, at most three: your teams' game (live or coming), then live games, then the next kick-offs
+  function brief(list) {
+    const rank = m => m.fav && (m.state === 'live' || m.state === 'pre') ? 0 : m.state === 'live' ? 1 : m.state === 'pre' ? 2 : m.fav ? 3 : 4;
+    return [...list].sort((a, b) => rank(a) - rank(b) || (rank(a) === 2 ? a.start - b.start : 0)).slice(0, 3);
   }
   // the card: football, plus an F1 tab on race weekends (◀ ▶ switches while the card is selected)
   let mHtml = '', lastFeed = null, tab = 'foot', userTabAt = 0;
   const F1CAR = '<svg viewBox="0 0 104 30" fill="currentColor"><path d="M2 20h10l4-6h14l6-5h14l8 5h22l10-3h8l2 4-6 2v6H86a6 6 0 0 0-12 0H34a6 6 0 0 0-12 0H2z" opacity=".95"/><circle cx="28" cy="25" r="5"/><circle cx="80" cy="25" r="5"/><path d="M90 8h12v4H90z"/></svg>';
   function tabs(right) {
-    if (!TV.f1.weekend) return `<div class="mhead"><span class="eyebrow">${lastFeed && lastFeed.off ? 'Matches · ' + TV.matches.label(lastFeed.off) : 'Matches today'}</span><span class="mmore">${right}</span></div>`;
-    return `<div class="mhead"><span class="mtabs"><b class="${tab === 'foot' ? 'on' : ''}">Football</b><b class="${tab === 'f1' ? 'on' : ''}">F1${TV.f1.live ? '<i class="dot"></i>' : ''}</b></span><span class="mmore">${right || '<span class="mhint">◀ ▶</span>'}</span></div>`;
+    if (!TV.f1.weekend) return `<div class="mhead"><span class="eyebrow">${lastFeed && lastFeed.off ? 'Matches · ' + TV.matches.label(lastFeed.off) : 'Matches today'}</span><span class="mmore cnt">${right}</span></div>`;
+    return `<div class="mhead"><span class="mtabs"><b class="${tab === 'foot' ? 'on' : ''}">Football</b><b class="${tab === 'f1' ? 'on' : ''}">F1${TV.f1.live ? '<i class="dot"></i>' : ''}</b></span><span class="mmore cnt">${right}</span><span class="mmore more">◀ ▶ switch</span></div>`;
   }
   function f1html(w) {
     const day = d => new Date(d).toLocaleDateString('en-GB', { weekday: 'short' });
@@ -551,10 +622,11 @@ body.serif .settings-title { font-weight: 400; }
       const res = x.state === 'live' ? `LIVE${x.lap ? ' · Lap ' + x.lap : ''}${x.top[0] ? ' · ' + x.top[0] : ''}`
         : x.state === 'post' && x.top.length ? `<b>${x.top[0]}</b>${x.top.slice(1).map(c => `<span>${c}</span>`).join('')}`
         : x.state === 'post' ? 'Done' : x === next ? 'Next' : '';
-      return `<div class="f1row ${x.state}${x.id === 'Race' ? ' race' : ''}"><span class="lbl">${x.label}</span><span class="when">${day(x.start)} ${TV.fmt.time(new Date(x.start))}</span><span class="res">${res}</span></div>`;
+      const lead = x.state === 'live' || x === next || (!next && x.id === 'Race');     // the small card shows just this session
+      return `<div class="f1row ${x.state}${x.id === 'Race' ? ' race' : ''}${lead ? '' : ' more'}"><span class="lbl">${x.label}</span><span class="when">${day(x.start)} ${TV.fmt.time(new Date(x.start))}</span><span class="res">${res}</span></div>`;
     }).join('');
     return `<div class="f1top"><div><div class="f1gp">${esc(w.name)}</div><div class="f1where">${esc(w.circuit)}${w.place ? ' · ' + esc(w.place) : ''}</div></div><span class="f1flag"></span></div>
-      <div class="f1lane"><span class="f1car" id="f1car">${F1CAR}</span></div>${rows}`;
+      <div class="f1lane more"><span class="f1car" id="f1car">${F1CAR}</span></div>${rows}`;
   }
   function paintCard() {
     const w = TV.f1.weekend, all = lastFeed ? lastFeed.card || lastFeed.list || [] : [];
@@ -563,8 +635,11 @@ body.serif .settings-title { font-weight: 400; }
     let html;
     if (tab === 'f1') html = tabs('') + f1html(w);
     else {
-      const list = all.slice(0, w ? 8 : 10);         // the tab row takes a little room
-      html = list.length ? tabs(all.length > list.length ? `+${all.length - list.length} more` : '') + list.map(m => mrow(m)).join('') : '';
+      const top = brief(all), others = all.filter(m => !top.includes(m)), isLive = m => m.state === 'live';
+      const list = [...top, ...others.filter(isLive), ...others.filter(m => !isLive(m))].slice(0, 10), rest = all.length - top.length;
+      const live = all.filter(isLive).length;
+      html = list.length ? tabs([live ? `${live} live` : '', rest ? `+${rest} more` : ''].filter(Boolean).join('  ·  ')) +
+        `<div class="${list.length > 7 ? 'dense' : ''}">${list.map(m => mrow(m, !top.includes(m))).join('')}</div>` : '';
     }
     $('matches').toggleAttribute('data-cycle', !!(w && all.length));
     if (html === mHtml) return;                      // nothing changed: no repaint
@@ -624,7 +699,7 @@ body.serif .settings-title { font-weight: 400; }
     const cols = [[], []], h = [0, 0];
     for (const g of groups) { const i = h[0] <= h[1] ? 0 : 1; cols[i].push(g); h[i] += g[1].length + 1.5; }
     $('mlist').innerHTML = cols.map(col => `<div class="mcol">${col.map(([c, ms]) =>
-      `<div class="mgroup"><h3><span>${c.tag}</span>${c.name}</h3>${ms.map(m => mrow(m, true)).join('')}</div>`).join('')}</div>`).join('');
+      `<div class="mgroup"><h3><span>${c.tag}</span>${c.name}</h3>${ms.map(m => mrow(m)).join('')}</div>`).join('')}</div>`).join('');
     if (mLayer.dataset.off !== String(off)) { $('mlist').scrollTop = 0; mLayer.dataset.off = off; }
   }
   function openPanel() {
@@ -646,11 +721,13 @@ body.serif .settings-title { font-weight: 400; }
   $('matches').addEventListener('click', () => { if (tab === 'foot') openPanel(); else driveBy(); });
   document.addEventListener('tv:matches', e => paintMatches(e.detail));
   paintMatches(TV.matches.feed); // last known matches right away, then fresh data
+  document.addEventListener('tv:weather', e => { $('wx').textContent = e.detail ? TV.weather.text(e.detail) : ''; });
   TV.matches.start();
   TV.f1.start();
 
   TV.start({ onTimes, onTick });
   TV.sky.start($('sky'), { scene: 'dunes', photoHost: $('photos') });
+  TV.weather.start();
   TV.remote.focusFirst();
 })();
 </script>

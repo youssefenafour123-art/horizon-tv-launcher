@@ -66,7 +66,7 @@ window.TV = window.TV || {};
     const h = t.find(x => x.homeAway === 'home') || t[0], a = t.find(x => x.homeAway === 'away') || t[1];
     if (!h || !a) return null;
     const status = c.status || e.status || {}, type = status.type || {};
-    const side = x => ({ id: String(x.team.id), n: x.team.displayName || x.team.name || '', code: x.team.abbreviation || (x.team.shortDisplayName || '').slice(0, 3).toUpperCase(),
+    const side = x => ({ id: String(x.team.id), n: x.team.displayName || x.team.name || '', sn: x.team.shortDisplayName || '', code: x.team.abbreviation || (x.team.shortDisplayName || '').slice(0, 3).toUpperCase(),
       logo: crest(x.team.logo || (x.team.logos && x.team.logos[0] && x.team.logos[0].href)), s: score(x.score) });
     let state = type.state === 'in' ? 'live' : type.state === 'post' ? 'post' : 'pre', min = '';
     if (state === 'live') min = /HALFTIME/.test(type.name || '') ? 'HT' : /END_OF_REGULATION|END_OF_EXTRATIME/.test(type.name || '') ? 'BRK'

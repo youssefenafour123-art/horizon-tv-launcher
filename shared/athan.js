@@ -4,6 +4,9 @@ window.TV = window.TV || {};
 
 (function () {
   const SRC = (document.currentScript && document.currentScript.dataset.audio) || '../assets/athan.mp3';
+  const DIR = SRC.replace(/[^/]*$/, 'athan/');
+  let script = null;  // the words of the recording and how loud the voice is, five times a second (assets/athan/voice.json)
+  fetch(DIR + 'voice.json').then(r => r.json()).then(j => { script = j; }).catch(() => {});
   const fired = new Set();
   let audio = null, synth = null, layer = null, endTimer = null;
 
@@ -11,14 +14,13 @@ window.TV = window.TV || {};
     layer = document.createElement('div');
     layer.className = 'athan-layer layer';
     layer.innerHTML = `
-      <div class="athan-bg"></div>
-      <div class="athan-rings"><i></i><i></i><i></i></div>
+      <img class="athan-bg" alt="">
+      <div class="athan-halo"></div>
       <div class="athan-inner">
-        <div class="athan-kicker">حان الآن موعد أذان</div>
-        <div class="athan-name-ar"></div>
-        <div class="athan-name"></div>
+        <img class="athan-words" alt="">
         <div class="athan-meta"></div>
-        <div class="athan-progress"><i></i></div>
+        <div class="athan-calls"><img alt=""><img alt=""></div>
+        <div class="athan-progress"><i></i><b></b></div>
         <div class="athan-hint">Press any button to stop</div>
       </div>`;
     layer.addEventListener('click', stop);
@@ -28,8 +30,11 @@ window.TV = window.TV || {};
   function show(key, time) {
     if (!layer) build();
     const P = TV.prayer, loc = TV.state.location || {};
-    layer.querySelector('.athan-name-ar').textContent = P.AR[key];
-    layer.querySelector('.athan-name').textContent = `It's time for ${P.NAMES[key]}`;
+    // the mosque in the light of this prayer (the TV draws the same page natively: AthanActivity.java)
+    layer.querySelector('.athan-bg').src = `${DIR}bg-${key}.webp`;
+    const w = layer.querySelector('.athan-words'); w.src = `${DIR}name-${key}.webp`; w.alt = `${P.AR[key]} · It's time for ${P.NAMES[key]}`;
+    layer.querySelectorAll('.athan-calls img').forEach(i => { i.className = ''; });
+    call = -1;
     layer.querySelector('.athan-meta').textContent = `${TV.fmt.time(time, true)}  ·  ${loc.city || ''}`;
     layer.dataset.prayer = key;
     requestAnimationFrame(() => layer.classList.add('open'));
@@ -38,13 +43,28 @@ window.TV = window.TV || {};
     play(key);
   }
 
+  // where the recording is: the star on the line, the words being called, and the light of the lantern following the voice
+  let call = -1;
+  function at(sec, dur) {
+    const p = Math.min(1, sec / dur), q = s => layer.querySelector(s);
+    q('.athan-progress i').style.transform = `scaleX(${p})`; q('.athan-progress b').style.transform = `translateX(${p * 1728}px)`;
+    if (!script || Math.abs(dur - script.length) > 1.5) return; // another recording: no words
+    const v = (script.voice.charCodeAt(Math.floor(sec / script.step)) - 97) / 25 || 0;
+    q('.athan-halo').style.opacity = (.12 + .8 * v) * (layer.dataset.prayer === 'dhuhr' ? .45 : 1); q('.athan-halo').style.transform = `scale(${.85 + .3 * v})`;
+    let n = -1; while (n + 1 < script.calls.length && script.calls[n + 1][0] <= sec) n++;
+    if (n === call) return;
+    call = n;
+    const I = layer.querySelectorAll('.athan-calls img');
+    I[1 - (n & 1)].className = '';
+    if (n >= 0) { const e = I[n & 1]; e.src = `${DIR}call-${script.calls[n][1]}.webp`; e.className = 'on'; }
+  }
+
   function play(key) {
     stopAudio();
     audio = new Audio(key === 'fajr' && api.fajrSrc ? api.fajrSrc : SRC);
     audio.volume = 0;
-    const bar = layer.querySelector('.athan-progress i');
-    bar.style.transform = 'scaleX(0)';
-    audio.addEventListener('timeupdate', () => { if (audio && audio.duration) bar.style.transform = `scaleX(${audio.currentTime / audio.duration})`; });
+    at(0, 1);
+    audio.addEventListener('timeupdate', () => { if (audio && audio.duration) at(audio.currentTime, audio.duration); });
     // gentle fade-in so it never startles
     const fade = setInterval(() => { if (!audio) return clearInterval(fade); const max = TV.settings.athanVol || 1; audio.volume = Math.min(max, audio.volume + .05); if (audio.volume >= max) clearInterval(fade); }, 80);
     audio.addEventListener('ended', stop);
@@ -99,7 +119,7 @@ window.TV = window.TV || {};
   }
 
   const api = {
-    active: false, check, stop, fajrSrc: null,
+    active: false, check, stop, at, fajrSrc: null,
     simulate() {
       const n = TV.state.next || { key: 'maghrib', time: new Date() };
       if (window.Horizon) { window.Horizon.testAthan(n.key, TV.prayer.NAMES[n.key], TV.prayer.AR[n.key], TV.fmt.time(n.time, true), (TV.state.location || {}).city || ''); return; }

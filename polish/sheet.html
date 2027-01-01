@@ -1,0 +1,4 @@
+<!DOCTYPE html><meta charset=utf-8><style>body{margin:0;background:#111;color:#fff;font:14px sans-serif}div{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}canvas{width:100%;display:block}</style><div id=g></div><canvas id=s style="display:none"></canvas>
+<script>const q=new URLSearchParams(location.search),v=q.get('v')||'now';window.TV={settings:{scenes:{},photoEvery:0}};
+const s=document.createElement('script');s.src=`/${v}/shared/sky.js`;s.onload=async()=>{const c=document.getElementById('s');TV.sky.start(c,{});const S=(q.get('s')||'dunes,atlas,coast,hills,medina,kasbah,koutoubia,erg').split(','),H=(q.get('h')||'8.2,13,18.3,22').split(',');
+for(const n of S)for(const h of H){TV.sky.setScene(n);TV.sky.at(+h);await new Promise(r=>setTimeout(r,180));const k=document.createElement('canvas');k.width=+q.get('w')||960;k.height=k.width*9/16;k.getContext('2d').drawImage(c,0,0,k.width,k.height);g.append(k)}document.title='done'};document.body.append(s)</script>

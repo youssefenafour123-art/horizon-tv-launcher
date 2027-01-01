@@ -2,6 +2,7 @@ package com.horizon.launcher;
 
 import android.content.ContentProvider;
 import android.content.ContentValues;
+import android.content.Context;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.ParcelFileDescriptor;
@@ -11,8 +12,7 @@ import java.io.FileNotFoundException;
 
 /** Hands the downloaded update (cache/update.apk) to Android's installer, read-only. */
 public class ApkProvider extends ContentProvider {
-    static final String AUTH = "com.horizon.launcher.apk";
-    static final Uri URI = Uri.parse("content://" + AUTH + "/update.apk");
+    static Uri uri(Context c) { return Uri.parse("content://" + c.getPackageName() + ".apk/update.apk"); }
 
     @Override public boolean onCreate() { return true; }
 

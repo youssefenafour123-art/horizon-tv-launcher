@@ -1,0 +1,32 @@
+<!DOCTYPE html><meta charset=utf-8><!-- makes everything the athan page shows: one picture per prayer, the prayer names and the words of the call. Saved by polish/serve.js into polish/page -->
+<link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400"><body style="background:#26345e;margin:0;font:300 40px Outfit">It's<script>
+const save=(c,n,t='image/png')=>new Promise(r=>c.toBlob(b=>fetch('/save/'+n,{method:'POST',body:b}).then(r),t,.95));
+const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const box=c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let a=1e9,b=0,t=1e9,m=0;for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>10){a=Math.min(a,x);b=Math.max(b,x);t=Math.min(t,y);m=Math.max(m,y)}return[a,t,b-a+1,m-t+1]};
+const word=(s,size)=>{const c=cv(3000,1100),x=c.getContext('2d',{willReadFrequently:true});x.font=size+'px D';x.direction='rtl';x.textAlign='center';x.fillStyle='#fff';x.fillText(s,1500,620);return[c,box(c)]};
+const PR={fajr:['الفجر','Fajr'],dhuhr:['الظهر','Dhuhr'],asr:['العصر','Asr'],maghrib:['المغرب','Maghrib'],isha:['العشاء','Isha']};
+const CALL={akbar:['اللَّهُ أَكْبَرُ اللَّهُ أَكْبَرُ','Allah is the greatest, Allah is the greatest'],witness:['أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ','I bear witness that there is no god but Allah'],messenger:['أَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ اللَّهِ','I bear witness that Muhammad is the Messenger of Allah'],prayer:['حَيَّ عَلَى الصَّلَاةِ','Come to prayer'],success:['حَيَّ عَلَى الْفَلَاحِ','Come to success'],one:['لَا إِلَٰهَ إِلَّا اللَّهُ','There is no god but Allah']};
+// sky: colour stops down to the horizon (y 800), glow at the horizon [colour, x, strength], stars, land picture and its tint, bloom
+const SKY={fajr:[['#081034',0,'#1b2c6c',.42,'#6a62a0',.74,'#e39c98',1],['255,176,150',420,.55],.8,'night',['#e0a0b0',.10],.5],
+ dhuhr:[['#1b55b4',0,'#3f86d8',.45,'#8dc0f0',.8,'#cfe6fa',1],['255,255,255',1500,.35],0,'day',null,0],
+ asr:[['#2b56a4',0,'#5c83c0',.42,'#c9a795',.78,'#ffc27c',1],['255,196,110',1640,.75],0,'low_pm',null,.12],
+ maghrib:[['#191f56',0,'#4b3a80',.40,'#b8527a',.74,'#ff8a52',1],['255,140,70',420,.75],.25,'dusk',null,.4],
+ isha:[['#030614',0,'#08112e',.45,'#142250',.8,'#25376e',1],['70,110,200',700,.35],1,'night',null,.5]};
+(async()=>{const f=new FontFace('D','local("Aldhabi")');await f.load();document.fonts.add(f);await document.fonts.load('300 64px Outfit');
+const img=async u=>{const i=new Image;i.src=u;await i.decode();return i},cl=await img('/now/wallpapers/live/clouds.webp');document.title='clouds '+cl.width+'x'+cl.height;
+for(const k in PR){const[st,gl,stars,land,tint,bloom]=SKY[k],c=cv(1920,1080),x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,800);for(let i=0;i<st.length;i+=2)g.addColorStop(st[i+1],st[i]);x.fillStyle=g;x.fillRect(0,0,1920,1080);
+ const rg=(cx,cy,r,col,a,sy=1)=>{x.save();x.translate(cx,cy);x.scale(1,sy);const q=x.createRadialGradient(0,0,0,0,0,r);for(let i=0;i<=8;i++)q.addColorStop(i/8,`rgba(${col},${a*(1-i/8)**2})`);x.fillStyle=q;x.fillRect(-r,-r,2*r,2*r);x.restore()};
+ rg(gl[1],800,1250,gl[0],gl[2],.42);
+ let s=11;const R=()=>(s=s*16807%2147483647)/2147483647;
+ if(stars){for(let i=0;i<26;i++){const t=i/25;rg(200+t*1500,620-t*560+Math.sin(t*9)*40,300,'150,160,235',.035*stars)}
+  for(let i=0;i<620*stars;i++){const y=R()**1.3*700,m=R()**5;x.globalAlpha=(.22+.78*m)*(1-y/760)*Math.min(1,stars+.1);x.fillStyle=R()<.2?'#ffe6c8':R()<.3?'#c8d8ff':'#fff';x.beginPath();x.arc(R()*1920,y,.55+1.25*m,0,7);x.fill()}x.globalAlpha=1}
+ const L=await img('/page/athan-'+land+'.png'),l=cv(1920,1080),lx=l.getContext('2d');lx.drawImage(L,0,0);if(tint){lx.globalCompositeOperation='source-atop';lx.fillStyle=tint[0];lx.globalAlpha=tint[1];lx.fillRect(0,0,1920,1080)}
+ x.drawImage(l,0,0);
+ if(bloom){const b=cv(1920,1080),bx=b.getContext('2d');bx.drawImage(l,0,0);const d=bx.getImageData(0,0,1920,1080),p=d.data;for(let i=0;i<p.length;i+=4){const v=Math.max(0,(p[i]-205)/50)*(p[i]>p[i+2]+50?1:0);p[i]=255;p[i+1]=170;p[i+2]=90;p[i+3]=255*Math.min(1,v)}bx.putImageData(d,0,0);x.globalCompositeOperation='lighter';for(const[r,a]of[[10,.55],[40,.6]]){x.filter=`blur(${r}px)`;x.globalAlpha=bloom*a;x.drawImage(b,0,0)}x.filter='none';x.globalAlpha=1;x.globalCompositeOperation='source-over'}
+ // quiet shade for the words and for the line at the foot
+ let q=x.createLinearGradient(0,0,1500,0);const sh={fajr:'#8d8bc4',dhuhr:'#7f9ccc',asr:'#8a7db4',maghrib:'#9a86b8',isha:'#a0a8cc'}[k];const h=sh.match(/\w\w/g).map(v=>parseInt(v,16));for(let i=0;i<=16;i++){const t=i/16,e=t*t*t*(t*(t*6-15)+10);q.addColorStop(t,`rgb(${h.map(v=>v+(255-v)*e)})`)}x.globalCompositeOperation='multiply';x.fillStyle=q;x.fillRect(0,0,1500,1080);x.globalCompositeOperation='source-over';
+ q=x.createLinearGradient(0,890,0,1080);q.addColorStop(0,'rgba(5,7,20,0)');q.addColorStop(1,'rgba(5,7,20,.8)');x.fillStyle=q;x.fillRect(0,890,1920,190);
+ await save(c,'bg-'+k+'.png');
+ const o=cv(1100,380),y=o.getContext('2d'),[nc,nb]=word(PR[k][0],440),z=Math.min(265/nb[3],700/nb[2]);y.drawImage(nc,...nb,2,(265-nb[3]*z)/2,nb[2]*z,nb[3]*z);y.font='300 62px Outfit';y.letterSpacing='-1.5px';y.fillStyle='#fff';y.fillText('It’s time for '+PR[k][1],0,352);await save(o,'name-'+k+'.png')}
+for(const k in CALL){const o=cv(1220,270),y=o.getContext('2d'),[nc,nb]=word(CALL[k][0],230),z=Math.min(190/nb[3],1180/nb[2],1.05);y.drawImage(nc,...nb,2,190-nb[3]*z,nb[2]*z,nb[3]*z);y.font='300 38px Outfit';y.letterSpacing='-.4px';y.fillStyle='#fff';y.globalAlpha=.94;y.fillText(CALL[k][1],0,246);await save(o,'call-'+k+'.png');o.style.cssText='display:block;width:600px;margin:12px';document.body.append(o)}
+document.title='saved'})()</script>

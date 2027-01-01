@@ -15,10 +15,10 @@ watching something else.
 
 | | |
 |---|---|
-| **Paintings of Morocco & AI paintings** | Besides the painted live scenes (Sahara, Atlas lake, Essaouira, medina, Aït Benhaddou, Koutoubia, Merzouga caravan…), 21 public-domain paintings of Morocco by Delacroix, Sargent, Edwin Lord Weeks, Tiffany, Marquet, Ziem and others, each showing a morning, midday or evening light. The wallpaper follows the time of day with a painting of that light (at night the evening ones, gently moonlit) and changes to another one every hour (Settings → Wallpaper → Picture changes). Add your own AI paintings with the prompts in [wallpapers/ai/PROMPTS.md](wallpapers/ai/PROMPTS.md). Settings → Wallpaper → Category: Painted · Paintings of Morocco · AI paintings. |
+| **Horizon Places** | Seven places in Morocco made for Horizon in Blender: Sahara, Aït Benhaddou, the Koutoubia, Fès, Chefchaouen, Essaouira and an Atlas lake. Each is lit for morning, day, sunset, dusk and night under the live sky, with drifting clouds, a little smoke and birds. Settings → Wallpaper → Category also has simple live scenes, and your own AI paintings if you add some with the prompts in [wallpapers/ai/PROMPTS.md](wallpapers/ai/PROMPTS.md). |
 | **Live wallpaper that follows the sky** | Painted scenes (Sahara, Atlas lake, Essaouira coast, rolling hills, medina) whose sky is calculated from the real position of the sun and moon where you live: before dawn, sunrise, midday, afternoon, golden hour, sunset, dusk and night, with stars, the Milky Way, the moon in its real phase, clouds and birds. |
 | **Prayer times, offline** | Calculated on the TV itself (no internet needed after your city is known). Methods: Morocco (Habous), Muslim World League, Umm al-Qura, Egyptian, Gulf, Karachi, ISNA, Algeria, Tunisia, Turkey (Diyanet), France (UOIF). Standard or Hanafi Asr. Picked automatically from your country. |
-| **Your mosque's timetable** | Optional: use the exact times of your mosque from [Mawaqit](https://mawaqit.net) instead of calculating them. Set it once with `adb shell am start -n com.horizon.launcher/.MainActivity --es mosque <slug>` (the slug is the end of the mosque's Mawaqit address, e.g. `bischheim` for mawaqit.net/fr/m/bischheim). The yearly timetable is saved on the TV and refreshed daily; switch between the mosque and calculated times in Settings → Prayer times → Timetable. |
+| **Your mosque's timetable** | Optional: use the exact times of your mosque from [Mawaqit](https://mawaqit.net) instead of calculating them. Set it once with `adb shell am start -n com.horizon.tvlauncher/com.horizon.launcher.MainActivity --es mosque <slug>` (the slug is the end of the mosque's Mawaqit address, e.g. `bischheim` for mawaqit.net/fr/m/bischheim). The yearly timetable is saved on the TV and refreshed daily; switch between the mosque and calculated times in Settings → Prayer times → Timetable. Mawaqit changed its page around the end of 2026, so new downloads may not work; the calculated "Mosque timetable (16°)" method plus the Isha "not before" setting is the alternative. |
 | **Full athan at each prayer** | Uses Android's alarm system, so it plays even inside Netflix or YouTube, survives reboots, pauses what's playing, and shows a full-screen athan card. Any remote button stops it. It only plays while the TV is on: a TV in standby stays off and silent. Each prayer can be switched on or off separately, and the volume is adjustable. |
 | **Your real apps** | Every installed app with its own TV banner. The selected app gets a glowing edge in its own color. **Hold OK on an app to move it**: ◀ ▶ to move, ▲ to put it first. |
 | **Make it yours** | 7 font styles, clock size and weight, an accent color that can follow the sky, 12/24-hour clock, five scenes, live or still wallpaper, dim level, and a Quran verse that changes through the day. |
@@ -88,7 +88,7 @@ Press **Home** on the remote. If the TV asks which home app to use, choose **Hor
 **Google TV doesn't ask**: it keeps its own home on the Home button. To switch it off *for your user only* (nothing is deleted, and it's fully reversible):
 
 ```bash
-adb shell cmd package set-home-activity --user 0 com.horizon.launcher/.MainActivity
+adb shell cmd package set-home-activity --user 0 com.horizon.tvlauncher/com.horizon.launcher.MainActivity
 adb shell pm disable-user --user 0 com.google.android.apps.tv.launcherx
 adb shell pm disable-user --user 0 com.google.android.tungsten.setupwraith
 ```
@@ -106,7 +106,7 @@ A factory reset also restores everything.
 
 ### Optional: show the athan over other apps
 
-Sound always plays. To also see the athan card while another app is open, go to Horizon → Settings → Home screen → **Athan over other apps** and allow it (or run `adb shell appops set com.horizon.launcher SYSTEM_ALERT_WINDOW allow`).
+Sound always plays. To also see the athan card while another app is open, go to Horizon → Settings → Home screen → **Athan over other apps** and allow it (or run `adb shell appops set com.horizon.tvlauncher SYSTEM_ALERT_WINDOW allow`).
 
 ---
 
@@ -234,7 +234,7 @@ App names and logos belong to their respective owners. Horizon isn't affiliated 
 
 ### Painting credits
 
-The paintings in `wallpapers/paintings/` are in the public domain. The images come from [Wikimedia Commons](https://commons.wikimedia.org) (and the museums credited there), cropped to 16:9 and resized to 2560×1440.
+Earlier versions of Horizon showed the paintings in `wallpapers/paintings/`; they are no longer part of the app. They are in the public domain. The images come from [Wikimedia Commons](https://commons.wikimedia.org) (and the museums credited there), cropped to 16:9 and resized to 2560×1440.
 
 **Morning light**
 

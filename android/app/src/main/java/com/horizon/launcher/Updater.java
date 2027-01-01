@@ -79,7 +79,7 @@ final class Updater {
     /** Android's standard installer: "update this app?", then a done screen whose "Open" brings Horizon back
      *  (Android won't let an app return to the front by itself after replacing itself). */
     private static void install(MainActivity act, File apk) {
-        Intent i = new Intent(Intent.ACTION_INSTALL_PACKAGE).setData(ApkProvider.URI)
+        Intent i = new Intent(Intent.ACTION_INSTALL_PACKAGE).setData(ApkProvider.uri(act))
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
         act.startActivity(i);
     }

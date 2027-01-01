@@ -157,7 +157,7 @@ public class MainActivity extends Activity {
     static {
         MIME.put("html", "text/html"); MIME.put("js", "application/javascript"); MIME.put("css", "text/css");
         MIME.put("mp3", "audio/mpeg"); MIME.put("jpg", "image/jpeg"); MIME.put("png", "image/png");
-        MIME.put("svg", "image/svg+xml"); MIME.put("json", "application/json"); MIME.put("md", "text/plain");
+        MIME.put("webp", "image/webp"); MIME.put("svg", "image/svg+xml"); MIME.put("json", "application/json"); MIME.put("md", "text/plain");
     }
 
     private WebResourceResponse serve(Uri u) {
@@ -276,7 +276,7 @@ public class MainActivity extends Activity {
     }
 
     /**
-     * am start -n com.horizon.launcher/.MainActivity --es order "pkg1,pkg2,…" puts those apps first;
+     * am start -n com.horizon.tvlauncher/com.horizon.launcher.MainActivity --es order "pkg1,pkg2,…" puts those apps first;
      * --es mosque <slug> uses that mosque's Mawaqit timetable (mawaqit.net/fr/m/<slug>), --es mosque off goes back to calculated
      */
     private static String orderJs(Intent i) {

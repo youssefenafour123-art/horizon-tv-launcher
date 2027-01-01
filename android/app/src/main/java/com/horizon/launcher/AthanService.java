@@ -106,11 +106,9 @@ public class AthanService extends Service {
         } catch (Exception ignored) { /* without "display over apps" the sound still plays */ }
     }
 
-    /** 0..1 for the progress line on the athan screen */
-    float progress() {
-        try { return player == null ? 0 : player.getCurrentPosition() / (float) Math.max(1, player.getDuration()); }
-        catch (Exception e) { return 0; }
-    }
+    /** seconds played and seconds in all, for the athan screen */
+    float position() { try { return player == null ? 0 : player.getCurrentPosition() / 1000f; } catch (Exception e) { return 0; } }
+    float duration() { try { return player == null ? 0 : player.getDuration() / 1000f; } catch (Exception e) { return 0; } }
 
     private void release() {
         if (player != null) { try { player.stop(); } catch (Exception ignored) { } player.release(); player = null; }

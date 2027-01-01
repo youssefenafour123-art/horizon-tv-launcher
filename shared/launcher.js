@@ -108,7 +108,13 @@ window.TV = window.TV || {};
     const [fajr, sunrise, dhuhr, asr, maghrib, isha] = day.map(at);
     return { fajr, sunrise, dhuhr, asr, maghrib, isha };
   }
-  const timesFor = (loc, d) => (mosqueOn() && mosqueTimes(d)) || TV.prayer.getTimes(loc.lat, loc.lng, d, state.method, settings.asr);
+  // many mosques pray Isha at a set clock time in winter: "not before" keeps that, and never goes earlier than the sky allows
+  function calcTimes(loc, d) {
+    const t = TV.prayer.getTimes(loc.lat, loc.lng, d, state.method, settings.asr);
+    if (settings.ishaFrom) { const x = new Date(d); x.setHours(0, settings.ishaFrom, 0, 0); if (x > t.isha) t.isha = x; }
+    return t;
+  }
+  const timesFor = (loc, d) => (mosqueOn() && mosqueTimes(d)) || calcTimes(loc, d);
   async function refreshMosque(force) {
     if (!settings.mosque) return;
     if (!force && mosqueOn() && Date.now() - (mosque.at || 0) < 864e5) return;

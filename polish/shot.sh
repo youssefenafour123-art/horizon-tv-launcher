@@ -1,0 +1,5 @@
+# usage: shot.sh "scenes" "lights" : quick half-size tests in parallel, then one sheet
+BL="/c/Program Files/Blender Foundation/Blender 5.3/blender.exe"; cd "$(dirname "$0")"; L=$(echo $2 | tr ' ' ,)
+for s in $1; do ( timeout 105 "$BL" -b --factory-startup -P blender/$s.py -- test scale=50 spp=18 lights=$L > land/test/$s.log 2>&1; grep -E "^[A-Za-z]*Error|^SPOT| line [0-9]+, in <mod" land/test/$s.log | cut -c1-200 | tr '\n' ';' | sed "s/^/$s: /"; echo ) & done; wait
+cd land/test; for s in $1; do for l in $2; do case $l in day) c=0x9cc4ee;; night) c=0x16244c;; low_pm) c=0xffa868;; dusk) c=0x8a5a86;; *) c=0xf4bba8;; esac; [ -f $s-$l.png ] && ffmpeg -nostdin -loglevel error -y -f lavfi -i color=c=$c:s=960x540 -i $s-$l.png -filter_complex overlay=shortest=1 -frames:v 1 t-$s-$l.png & done; done; wait
+n=$(echo $2 | wc -w); a=(); k=0; for s in $1; do for l in $2; do a+=(-i t-$s-$l.png); k=$((k+1)); done; done; r=$((k/n)); f=""; for ((i=0;i<k;i++)); do f="$f[$i]"; done; lay=""; for ((i=0;i<k;i++)); do lay="$lay|$((i%n*960))_$((i/n*540))"; done; ffmpeg -nostdin -loglevel error -y "${a[@]}" -filter_complex "${f}xstack=inputs=$k:layout=${lay:1}" -frames:v 1 sheet.png

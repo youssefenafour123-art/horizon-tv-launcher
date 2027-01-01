@@ -19,3 +19,9 @@ tools/removed-*.txt
 # The original download of the athan (a copy is in assets/athan.mp3)
 The Adhan*.mp3
 github-recovery-codes.txt
+
+# Scene renders and previews: made again by the scripts in polish/
+polish/land/
+polish/page/
+polish/new/
+__pycache__/

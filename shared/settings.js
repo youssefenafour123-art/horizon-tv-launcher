@@ -52,17 +52,17 @@ window.TV = window.TV || {};
       opt('Seconds', 'seconds', BOOL, onOff),
     ] },
     { id: 'wall', name: 'Wallpaper', icon: 'moon', rows: () => [
-      // three families of backgrounds: painted (live sky), paintings of Morocco, and your AI paintings
-      { label: 'Category', opts: () => ['painted', 'art', 'ai'].filter(k => TV.sky.list(k).length || k === TV.sky.SCENES[TV.sky.scene].kind),
+      // families of backgrounds: Horizon's own places (Blender, live sky), simple live scenes, your AI paintings
+      { label: 'Category', opts: () => ['places', 'painted', 'ai'].filter(k => TV.sky.list(k).length || k === TV.sky.SCENES[TV.sky.scene].kind),
         get: () => TV.sky.SCENES[TV.sky.scene].kind,
         set: v => { const first = TV.sky.list(v)[0]; if (!first) return; S().scenes = { ...(S().scenes || {}), [location.pathname]: first }; TV.sky.setScene(first); },
-        show: v => ({ painted: 'Painted · live sky', art: `Paintings of Morocco · ${TV.sky.list('art').length}`, ai: `AI paintings · ${TV.sky.list('ai').length}` })[v] },
+        show: v => ({ places: `Horizon Places · ${TV.sky.list('places').length}`, painted: 'Simple scenes · live sky', ai: `AI paintings · ${TV.sky.list('ai').length}` })[v] },
       { label: 'Scene', opts: () => TV.sky.list(TV.sky.SCENES[TV.sky.scene].kind), get: () => TV.sky.scene,
         set: v => { S().scenes = { ...(S().scenes || {}), [location.pathname]: v }; TV.sky.setScene(v); }, show: v => TV.sky.SCENES[v].name },
-      opt('Picture changes', 'photoEvery', () => [15, 30, 60, 180, 0], v => v === 0 ? 'Never' : v < 60 ? `Every ${v} min` : v === 60 ? 'Every hour' : `Every ${v / 60} hours`,
-        () => TV.store.set('photoAt', Date.now())),
-      { label: 'Painting', action: () => { }, show: () => { const c = TV.sky.credit(); return c ? `${c.artist} · public domain` : (TV.sky.SCENES[TV.sky.scene].kind === 'ai' ? 'AI painting' : 'Painted by Horizon'); } },
+      ...(TV.sky.SCENES[TV.sky.scene].src ? [opt('Picture changes', 'photoEvery', () => [15, 30, 60, 180, 0], v => v === 0 ? 'Never' : v < 60 ? `Every ${v} min` : v === 60 ? 'Every hour' : `Every ${v / 60} hours`,
+        () => TV.store.set('photoAt', Date.now()))] : []),
       opt('Mode', 'wallMode', () => ['live', 'still', 'photos'], v => ({ live: 'Live · animated', still: 'Still · lightest', photos: 'My photos' })[v], v => TV.sky.setMode(v)),
+      opt('Real weather', 'weather', BOOL, onOff, () => TV.weather.refresh()),
       opt('Dim wallpaper', 'dim', () => [0, .15, .3, .45], v => v ? Math.round(v * 100) + '%' : 'Off'),
       opt('Parallax', 'parallax', BOOL, onOff),
       { label: 'Preview a full day', action: () => { close(); TV.sky.toggleLapse(); }, show: () => 'Press OK' },
@@ -95,21 +95,25 @@ window.TV = window.TV || {};
         set: v => { S().matchComps = { ...(S().matchComps || {}), [c.id]: v }; clearTimeout(mt); mt = setTimeout(() => { TV.matches.refresh(true); TV.f1 && TV.f1.refresh(); }, 800); }, show: onOff })),
     ] },
     { id: 'prayer', name: 'Prayer times', icon: 'book', rows: () => [
-      // your mosque's timetable (Mawaqit); set once with: adb shell am start -n com.horizon.launcher/.MainActivity --es mosque <slug>
+      // your mosque's timetable (Mawaqit); set once with: adb shell am start -n com.horizon.tvlauncher/com.horizon.launcher.MainActivity --es mosque <slug>
       ...(S().mosqueSlug ? [{ label: 'Timetable', opts: () => ['calc', S().mosqueSlug], get: () => S().mosque || 'calc',
         set: v => { S().mosque = v === 'calc' ? null : v; TV.recompute(); TV.refreshMosque(true); },
-        show: v => v === 'calc' ? 'Calculated' : `Mosque · ${((TV.mosque && TV.mosque.name) || v).split(' - ').pop()}` }] : []),
+        show: v => v === 'calc' ? 'Calculated' : TV.mosque ? `Mosque · ${(TV.mosque.name || v).split(' - ').pop()}` : S().method === 'mosque' ? 'Calculated to match the mosque' : 'Mosque not available · calculated' }] : []),
       { label: 'Location', opts: () => ['auto', ...TV.CITIES.map((_, i) => i)],
         get: () => S().auto ? 'auto' : TV.CITIES.findIndex(c => c.city === (S().location || {}).city),
         set: v => {
           if (v === 'auto') { S().auto = true; TV.setLocation(TV.store.get('autoLoc') || TV.CITIES[0]); TV.refreshAuto(); }
           else { S().auto = false; S().location = TV.CITIES[v]; TV.setLocation(TV.CITIES[v]); }
         },
-        show: v => v === 'auto' ? `Auto · ${(TV.store.get('autoLoc') || TV.state.location || {}).city || 'detecting…'}` : (TV.CITIES[v] || {}).city || '—' },
+        show: v => v === 'auto' ? `Auto · ${(TV.store.get('autoLoc') || TV.state.location || {}).city || 'detecting…'}` : (TV.CITIES[v] || S().location || {}).city || '—' },
       { label: 'Calculation', opts: () => ['auto', ...Object.keys(TV.prayer.METHODS)], get: () => S().method || 'auto',
         set: v => { S().method = v === 'auto' ? null : v; TV.recompute(); },
         show: v => v === 'auto' ? `Auto · ${TV.prayer.METHODS[TV.state.method].name}` : TV.prayer.METHODS[v].name },
       opt('Asr', 'asr', () => [1, 2], v => v === 1 ? 'Standard' : 'Hanafi', () => TV.recompute()),
+      // Isha at a set clock time (0 = calculated); only used while the times are calculated
+      ...(TV.mosque ? [] : [{ label: 'Isha', opts: () => [0, 1080, 1095, 1110, 1125, 1140, 1155, 1170, 1185, 1200, 1215, 1230, 1245, 1260, 1275, 1290, 1305, 1320, 1335, 1350], get: () => S().ishaFrom || 0,
+        set: v => { S().ishaFrom = v; TV.recompute(); },
+        show: v => { if (!v) return 'Calculated'; const d = new Date(); d.setHours(0, v, 0, 0); return `Not before ${TV.fmt.time(d, true)}`; } }]),
       { label: 'Hijri date', opts: () => [-2, -1, 0, 1, 2], get: () => S().hijriAdj || 0, set: v => { S().hijriAdj = v; TV.recompute(); },
         show: v => `${TV.fmt.hijri(new Date())}${v ? `  (${v > 0 ? '+' : ''}${v} day${Math.abs(v) > 1 ? 's' : ''})` : ''}` },
     ] },
