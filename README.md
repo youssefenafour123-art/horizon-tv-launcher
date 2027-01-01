@@ -81,6 +81,18 @@ https://github.com/youssefenafour123-art/horizon-tv-launcher/releases/latest/dow
 
 **Updates (from 1.12 on):** Horizon checks for a new version when it starts and when the TV comes back on. When there is one, an **Update** button appears at the top of the home screen: select it, then *Update* and *Open* on Android's screens. The first time, Android asks you to allow Horizon to install apps (find Horizon in the list and switch it on). Settings → Home screen → **Horizon version** shows your version and checks again. Your settings are kept.
 
+### Coming from 1.12 or earlier
+
+Version 1.13 has a new signing key, so Android installs it as a **separate app** next to the old one. Do this once; later updates are normal again:
+
+1. Install 1.13 and open it. Set your city, app order and other settings again: they don't carry over.
+2. Make the new Horizon your home screen (next section) and press Home to check.
+3. Only then uninstall the old Horizon (1.12), or both will play the athan. If Google TV's own home is switched off, never uninstall the old one first: the TV would have no home screen.
+
+```bash
+adb uninstall com.horizon.launcher     # the old one; the new one is com.horizon.tvlauncher
+```
+
 ### Make Horizon your home screen
 
 Press **Home** on the remote. If the TV asks which home app to use, choose **Horizon → Always**. Done.
