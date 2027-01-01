@@ -456,7 +456,6 @@ body.serif .settings-title { font-weight: 400; }
   };
 
   // glide the shared ring + glow + edge onto a card (same scale/lift as the focused card)
-  let lastColor = '';
   function place(c, hold) {
     const hl = [$('ring'), $('glow'), $('edge')];
     if (!c) { hl.forEach(el => el.classList.remove('on')); sweep(null); return; }
@@ -464,11 +463,11 @@ body.serif .settings-title { font-weight: 400; }
     const tf = `translate3d(${c.offsetLeft}px, ${c.offsetTop}px, 0) ${lift}`;
     const color = c.style.getPropertyValue('--glow');
     for (const el of hl) {
-      if (color !== lastColor) for (const v of ['--glow', '--glow-hi', '--glow-mid']) el.style.setProperty(v, c.style.getPropertyValue(v));
+      if (el._color !== color) for (const v of ['--glow', '--glow-hi', '--glow-mid']) el.style.setProperty(v, c.style.getPropertyValue(v));
+      el._color = color; // kept on the element: a refreshed app row has a new, uncoloured ring
       el.style.transform = tf;
       if (el !== hl[2]) el.classList.add('on');
     }
-    lastColor = color;
     const kind = c.classList.contains('sys') ? null : hold || c.classList.contains('moving') ? 'hold' : 'arrive';
     if (!(kind === 'hold' && edgeKind === 'hold')) sweep(kind); // keep spinning while an app is being moved
   }
