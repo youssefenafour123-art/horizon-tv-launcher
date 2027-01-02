@@ -133,30 +133,75 @@ final class Apps {
         String key = pkg + (wantBanner ? "#b" : "#i");
         byte[] hit = images.get(key);
         if (hit != null) return hit;
+        if (pkg.equals("~card")) { byte[] png = png(bitmap(Banner.empty(Banner.SLATE))); images.put(key, png); return png; } // Horizon's own cards
         ActivityInfo ai = launchable(c).get(pkg);
         if (ai == null) return null;
         File dir = new File(c.getCacheDir(), "img");
-        String stem = pkg + (wantBanner ? ".b2." : ".i2."); // v2 = smaller images
+        String stem = pkg + (wantBanner ? CARD : ".i2.");
         File file = new File(dir, stem + version(ai) + ".png");
         if (file.isFile()) {
             try { byte[] png = read(file); images.put(key, png); return png; } catch (IOException ignored) { }
         }
         PackageManager pm = c.getPackageManager();
         Drawable d = wantBanner ? banner(pm, ai) : null;
-        Bitmap bmp = d != null ? render(d, 320, 180) : render(ai.loadIcon(pm), 144, 144) /* a little above on-screen size: sharp, but 2x less memory */;
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        bmp.compress(Bitmap.CompressFormat.PNG, 100, out);
-        bmp.recycle();
-        byte[] png = out.toByteArray();
+        byte[] png;
+        if (!wantBanner) png = png(render(ai.loadIcon(pm), 144, 144)); // a little above on-screen size: sharp, but 2x less memory
+        else synchronized (DRAW) {   // one at a time: each needs a few MB while it is drawn
+            int brand = brandColor(ai.loadIcon(pm));
+            if (d == null) png = png(bitmap(Banner.empty(brand)));  // no banner: an empty card, the page puts icon and name on it
+            else {
+                Bitmap full = Bitmap.createBitmap(Banner.SW, Banner.SH, Bitmap.Config.ARGB_8888);
+                full.eraseColor(Color.BLACK);
+                d.setBounds(0, 0, Banner.SW, Banner.SH);
+                d.draw(new Canvas(full));
+                int[] px = new int[Banner.SW * Banner.SH];
+                full.getPixels(px, 0, Banner.SW, 0, 0, Banner.SW, Banner.SH);
+                full.recycle();
+                png = png(bitmap(Banner.card(pkg, px, brand)));
+            }
+        }
         images.put(key, png);
         try {
             dir.mkdirs();
-            String legacy = pkg + (wantBanner ? ".b." : ".i."); // images from v1.0
-            File[] old = dir.listFiles((f, n) -> n.startsWith(stem) || n.startsWith(legacy)); // older versions of this app's image
+            java.util.regex.Pattern mine = java.util.regex.Pattern.compile(java.util.regex.Pattern.quote(pkg) + (wantBanner ? "\\.b" : "\\.i") + "[0-9X]?\\..*");
+            File[] old = dir.listFiles((f, n) -> mine.matcher(n).matches()); // older versions of this app's image
             if (old != null) for (File f : old) f.delete();
             write(file, png);
         } catch (Exception ignored) { }
         return png;
+    }
+
+    /** version of the look (Banner.java): raise it whenever that changes, and every card is drawn again */
+    private static final String CARD = ".b4.";
+    private static final Object DRAW = new Object();
+
+    private static Bitmap bitmap(int[] px) { return Bitmap.createBitmap(px, Banner.W, Banner.H, Bitmap.Config.ARGB_8888); }
+
+    private static byte[] png(Bitmap b) {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        b.compress(Bitmap.CompressFormat.PNG, 100, out);
+        b.recycle();
+        return out.toByteArray();
+    }
+
+    private static volatile boolean warming;
+
+    /** draws the cards nobody asked for yet (the TV tools), quietly, so they are there when needed */
+    static void warm(Context c) {
+        if (warming) return;
+        warming = true;
+        final Context app = c.getApplicationContext();
+        Thread t = new Thread(() -> {
+            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
+            try {
+                Thread.sleep(8000);
+                File dir = new File(app.getCacheDir(), "img");
+                for (Map.Entry<String, ActivityInfo> e : new ArrayList<>(launchable(app).entrySet()))
+                    if (!new File(dir, e.getKey() + CARD + version(e.getValue()) + ".png").isFile()) image(app, e.getKey(), true);
+            } catch (Exception ignored) { }
+            warming = false;
+        }, "cards");
+        t.start();
     }
 
     private static byte[] read(File f) throws IOException {

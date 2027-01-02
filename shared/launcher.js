@@ -270,8 +270,15 @@ window.TV = window.TV || {};
 
   /* ---------- on the TV: real installed apps + native athan alarms ---------- */
   const NATIVE = window.Horizon || null;
+  // the light around a selected card: the app's colour, but never a washed-out one
+  function lively(hex) {
+    const c = [1, 3, 5].map(i => parseInt(hex.substr(i, 2), 16)), hi = Math.max(...c), lo = Math.min(...c);
+    if (hi - lo < hi * .25) return '#8fa2e0';
+    const k = Math.max(1, .72 * hi / (hi - lo)), up = Math.max(hi, 190) / hi;
+    return '#' + c.map(v => Math.round(Math.max(0, hi - (hi - v) * k) * up).toString(16).padStart(2, '0')).join('');
+  }
   function nativeApps() {
-    try { return JSON.parse(NATIVE.apps()).map(a => ({ id: a.pkg, name: a.label, native: true, banner: a.banner, color: a.color, glow: a.color })); }
+    try { return JSON.parse(NATIVE.apps()).map(a => ({ id: a.pkg, name: a.label, native: true, banner: a.banner, color: a.color, glow: lively(a.color) })); }
     catch { return []; }
   }
   // the next 7 days of athans, so alarms keep firing even if the home screen is not opened
@@ -372,6 +379,8 @@ window.TV = window.TV || {};
     appsChanged() { TV.APPS = nativeApps(); document.dispatchEvent(new Event('tv:apps')); },
     home() {
       TV.closeSettings && TV.closeSettings();
+      if (TV.remote && TV.remote.intercept) TV.remote.intercept({ key: 'Escape' });   // drops an app that is being moved
+      for (const l of document.querySelectorAll('.tools-layer.open, .matches-layer.open')) l.dispatchEvent(new Event('close'));
       document.body.classList.remove('idle');
       TV.remote && TV.remote.focusFirst();
     },

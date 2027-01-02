@@ -209,18 +209,23 @@ body.athan-on .ambient { opacity: 0; transition-delay: 0s; }
 .view { overflow: hidden; padding: 28px 0 68px; }
 .track { position: relative; display: flex; gap: 26px; padding: 0 96px; width: max-content; transition: transform .42s cubic-bezier(.2,.9,.25,1); will-change: transform; }
 /* cards only scale (a compositor-only move); all focus decoration lives in ONE shared ring + glow that glide between cards */
-.card { position: relative; z-index: 1; width: 284px; height: 160px; flex: none; border-radius: 28px; will-change: transform; transition: transform .34s var(--spring), translate .32s var(--ease), opacity .3s; }
+.card { position: relative; z-index: 1; width: 284px; height: 160px; flex: none; border-radius: 36px; will-change: transform; transition: transform .34s var(--spring), translate .32s var(--ease), opacity .3s; }
 .card .art { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; background: var(--bg); display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 14px 30px rgba(4,5,18,.4), inset 0 1px 0 rgba(255,255,255,.22), inset 0 0 0 1px rgba(255,255,255,.07); }
-.card .art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(170deg, rgba(255,255,255,.16), transparent 40%); pointer-events: none; }
+  box-shadow: 0 14px 30px rgba(4,5,18,.42); }
+/* on the TV the soft corners and the lit rim are already in the picture (Banner.java), so nothing is clipped or painted over it */
+.card.nat .art, .tool .art { overflow: visible; background: none; }
+.card:not(.nat) .art::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 2px 1px -1px rgba(255,255,255,.5), inset 0 0 0 1px rgba(255,255,255,.11); pointer-events: none; }
 .card .logo { width: 46%; height: 44%; background: var(--fg); -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; }
 .card .logo.wide { width: 72%; height: 60%; }
 .card .mark { font-family: var(--f-display); font-size: 44px; font-weight: 600; letter-spacing: -.03em; color: var(--fg); }
 .card .mark.ar { font-family: var(--f-ar); font-size: 46px; font-weight: 500; letter-spacing: 0; }
 .card .glyph { display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--fg); font-size: 20px; font-weight: 500; }
 .card .shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.card .glyph img { width: 72px; height: 72px; object-fit: contain; }
-.card.sys .art { background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px var(--hair); }
+.card .glyph { position: relative; }
+.card .glyph img { width: 78px; height: 78px; object-fit: contain; }
+.card.sys:not(.nat) .art { background: linear-gradient(#3c4a74, #14182a); }
+.card .six { display: grid; grid-template-columns: repeat(3, 40px); gap: 8px 12px; }
+.card .glyph .six img { width: 40px; height: 40px; }
 .card.is-focused { transform: scale(1.1) translateY(-6px); z-index: 2; }
 .card.is-pressed { transform: scale(1.03); transition-duration: .12s; }
 .card .mv { position: absolute; top: 50%; margin-top: -22px; width: 44px; height: 44px; border-radius: 50%; background: #fff; color: #0b0f1e; font-size: 30px; line-height: 40px; text-align: center; opacity: 0; transform: scale(.6); transition: opacity .2s, transform .3s var(--spring); }
@@ -232,19 +237,33 @@ body.reorder .card:not(.moving) { opacity: .5; }
 /* the shared highlight: fixed size, so moving it is a pure translate; its look is painted once per app color */
 .ring, .glow, .edge { position: absolute; left: 0; top: 0; width: 284px; height: 160px; pointer-events: none; opacity: 0; will-change: transform;
   transition: transform .34s var(--spring), opacity .2s var(--ease); }
-.ring { z-index: 4; border-radius: 28px; }
-.ring::before { content: ''; position: absolute; inset: -7px; border-radius: 35px; box-shadow: 0 0 0 4px #fff, 0 0 24px 2px var(--glow-mid); }
+.ring { z-index: 4; border-radius: 36px; }
+.ring::before { content: ''; position: absolute; inset: -7px; border-radius: 43px; box-shadow: 0 0 0 4px #fff; } /* never changes, so it is painted only once: the coloured halo belongs to .glow */
 /* a light sweeps around the border twice on arrival: a rotating conic layer UNDER the card, so only its rim shows.
    Rotation and fade run on the GPU compositor (no repaint per frame). */
 .edge { z-index: 0; transition: transform .34s var(--spring); }
-.edge b { position: absolute; inset: -4px; border-radius: 32px; overflow: hidden; }
+.edge b { position: absolute; inset: -4px; border-radius: 40px; overflow: hidden; }
 .edge i { position: absolute; left: 50%; top: 50%; width: 330px; height: 330px; margin: -165px 0 0 -165px; will-change: transform;
   background: conic-gradient(transparent 0deg, var(--glow) 50deg, #fff 90deg, var(--glow) 130deg, transparent 180deg, var(--glow) 230deg, #fff 270deg, var(--glow) 310deg, transparent 360deg); }
 /* the selected app lights the ground around it in its own color */
 .glow { z-index: 0; }
 .glow::before { content: ''; position: absolute; inset: 30px -150px -74px; background: radial-gradient(closest-side, var(--glow-hi), var(--glow-mid) 45%, transparent); }
+.glow::after { content: ''; position: absolute; inset: -7px; border-radius: 43px; box-shadow: 0 0 24px 6px var(--glow-mid); }
 .ring.on { opacity: 1; }
 .glow.on { opacity: .8; }
+/* ---------- TV tools: the maker's own apps, in one place ---------- */
+.tools-layer .mpanel { left: 268px; right: 268px; top: 50%; bottom: auto; padding: 44px 72px 34px; transform: translateY(calc(-50% + 40px)); }
+.tools-layer.open .mpanel { transform: translateY(-50%); transition: transform .6s var(--ease); }
+.tgrid { display: grid; grid-template-columns: repeat(4, 284px); gap: 28px 34px; }
+.tool { position: relative; width: 284px; height: 160px; border-radius: 36px; transition: transform .34s var(--spring); }
+.tool .art { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.tool .shot { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tool .glyph { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; color: #fff; font-size: 20px; font-weight: 500; }
+.tool .glyph img { width: 78px; height: 78px; object-fit: contain; }
+.tool::before { content: ''; position: absolute; inset: -7px; border-radius: 43px; box-shadow: 0 0 0 4px #fff; opacity: 0; transition: opacity .2s var(--ease); }
+.tool.is-focused { transform: scale(1.06); z-index: 2; }
+.tool.is-focused::before { opacity: 1; }
+.tname { font-size: 22px; color: var(--ink-2); }
 
 /* ---------- settings ---------- */
 .settings-scrim { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(4,6,14,.15), rgba(4,6,14,.7) 40%); }
@@ -363,6 +382,7 @@ body.serif .settings-title { font-weight: 400; }
   // boot timing, read with adb logcat -s Horizon
   requestAnimationFrame(() => requestAnimationFrame(() => console.log('HZBOOT first frame ' + Math.round(performance.now()) + 'ms')));
 
+  const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   let apps = [], warm = false;
   function warmUp() {
     warm = true;
@@ -379,8 +399,10 @@ body.serif .settings-title { font-weight: 400; }
   })));
   setTimeout(() => { if (!warm) warmUp(); }, 6000);
   // pictures of apps that are off screen wait until the home screen is up (data-src): unpacking forty of them held up the start
-  const face = (a, i) => a.native ? (a.banner ? `<img class="shot" ${i > 6 && !warm ? 'data-src' : 'src'}="/icon/${encodeURIComponent(a.id)}?banner=1" alt="">`
-      : `<span class="glyph"><img ${i > 6 && !warm ? 'data-src' : 'src'}="/icon/${encodeURIComponent(a.id)}" alt=""><span>${a.name}</span></span>`)
+  // the card itself comes from Banner.java: the app's logo on a deep card in its own colour (or an empty card for apps with only an icon)
+  const face = (a, i) => a.native ? pic(a.id, i, true) + (a.banner ? '' : `<span class="glyph">${pic(a.id, i)}<span>${esc(a.name)}</span></span>`)
+    : a.six ? pic('~card', i, true) + `<span class="glyph"><span class="six">${a.six.map(t => pic(t.id, i)).join('')}</span><span>${a.name}</span></span>`
+    : a.sys && window.Horizon ? pic('~card', i, true) + `<span class="glyph">${TV.icon(a.icon, 44, 1.5)}<span>${a.name}</span></span>`
     : a.logo ? `<span class="logo${a.wide ? ' wide' : ''}" style="--logo:url('${TV.LOGO_CDN}${a.logo}.svg')"></span>`
     : a.mark ? `<span class="mark${a.ar ? ' ar' : ''}">${a.mark}</span>`
     : `<span class="glyph">${TV.icon(a.icon, 44, 1.5)}<span>${a.name}</span></span>`;
@@ -392,12 +414,20 @@ body.serif .settings-title { font-weight: 400; }
     const rank = id => { const i = order.indexOf(id); return i < 0 ? 1e6 : i; };
     return TV.APPS.map((a, i) => [a, i]).sort((x, y) => (rank(x[0].id) - rank(y[0].id)) || (x[1] - y[1])).map(x => x[0]);
   }
+  const pic = (id, i, banner) => `<img${banner ? ' class="shot"' : ''} ${i > 6 && !warm ? 'data-src' : 'src'}="/icon/${encodeURIComponent(id)}${banner ? '?banner=1' : ''}" alt="">`;
+  // the TV maker's own apps (and Android's settings) share one card near the end of the row; live TV stays a card of its own
+  const isTool = a => a.native && TV.settings.tools !== false && (/^com\.tcl\.(?!tv$)/.test(a.id) || a.id === 'com.android.tv.settings');
+  let tools = [];
   function renderApps() {
-    apps = [...ordered(), { id: 'settings', name: 'Settings', icon: 'cog', sys: true, fg: '#fff', glow: '#ffffff' }];
+    const all = ordered();
+    tools = all.filter(isTool);
+    if (tools.length < 2) tools = [];
+    const six = [...tools].sort((a, b) => a.banner - b.banner).slice(0, 6);
+    apps = [...all.filter(a => !tools.includes(a)), ...(tools.length ? [{ id: 'tools', name: 'TV tools', six, sys: true, fg: '#fff', glow: '#8fa2e0' }] : []), { id: 'settings', name: 'Settings', icon: 'cog', sys: true, fg: '#fff', glow: '#8fa2e0' }];
     $('track').innerHTML = apps.map((a, i) => {
       const glow = a.glow || '#ffffff';
       const bg = a.bg || (a.native ? `linear-gradient(145deg, ${deepen(a.color, .75)}, ${deepen(a.color, .3)})` : 'none');
-      return `<button class="card${a.sys ? ' sys' : ''}" data-focus ${a.sys ? '' : 'data-hold'} ${i === 0 ? 'data-autofocus' : ''} data-app="${a.id}"
+      return `<button class="card${a.sys ? ' sys' : ''}${a.native || (a.sys && window.Horizon) ? ' nat' : ''}" data-focus ${a.sys ? '' : 'data-hold'} ${i === 0 ? 'data-autofocus' : ''} data-app="${a.id}"
         style="--bg:${bg};--fg:${a.fg || '#fff'};--glow:${glow};--glow-hi:${glow}dd;--glow-mid:${glow}99;--glow-soft:${glow}59">
         <span class="art">${face(a, i)}</span>
         <span class="mv l">‹</span><span class="mv r">›</span>
@@ -413,8 +443,35 @@ body.serif .settings-title { font-weight: 400; }
   $('track').addEventListener('click', e => {
     const c = e.target.closest('.card'); if (!c || moving) return;
     const app = appOf(c);
-    app.sys ? TV.openSettings() : TV.openApp(app);
+    app.id === 'tools' ? openTools() : app.sys ? TV.openSettings() : TV.openApp(app);
   });
+  // built when opened, emptied when closed (holds no memory while hidden)
+  let tLayer = null, tReturn = null;
+  function openTools() {
+    if (!tLayer) {
+      tLayer = document.createElement('div');
+      tLayer.className = 'matches-layer tools-layer layer';
+      tLayer.innerHTML = '<div class="mscrim"></div><div class="mpanel"><div class="mtop"><div class="mtitle">TV tools</div><div class="tname"></div></div><div class="tgrid"></div><div class="mfoot">OK to open · Back to close</div></div>';
+      $('stage').appendChild(tLayer);
+      tLayer.querySelector('.mscrim').addEventListener('click', closeTools);
+      tLayer.addEventListener('close', closeTools);
+      tLayer.querySelector('.tgrid').addEventListener('click', e => {
+        const t = e.target.closest('.tool'), a = t && tools.find(x => x.id === t.dataset.app);
+        if (a) { closeTools(); TV.openApp(a); }
+      });
+    }
+    tLayer.querySelector('.tgrid').innerHTML = tools.map(a => `<button class="tool" data-focus data-app="${esc(a.id)}"><span class="art">${face(a, 0)}</span></button>`).join('');
+    tReturn = TV.remote.current;
+    tLayer.classList.add('open');
+    TV.remote.focus(tLayer.querySelector('.tool'));
+  }
+  function closeTools() {
+    if (!tLayer || !tLayer.classList.contains('open')) return;
+    tLayer.classList.remove('open');
+    setTimeout(() => { if (!tLayer.classList.contains('open')) tLayer.querySelector('.tgrid').innerHTML = ''; }, 400);
+    TV.remote.reset();
+    if (tReturn && tReturn.isConnected) TV.remote.focus(tReturn); else TV.remote.focusFirst();
+  }
   $('cast').innerHTML = TV.icon('cast', 22);
   $('cast').addEventListener('click', () => TV.openSettings('cast'));
   // Android TV's own settings (network, picture, sound…), kept apart from Horizon's gear
@@ -440,14 +497,14 @@ body.serif .settings-title { font-weight: 400; }
   }, true);
   function drop() {
     moving.classList.remove('moving'); document.body.classList.remove('reorder'); sweep(null);
-    TV.settings.appOrder = cards().filter(c => !c.classList.contains('sys')).map(c => c.dataset.app);
+    TV.settings.appOrder = [...cards().filter(c => !c.classList.contains('sys')).map(c => c.dataset.app), ...tools.map(a => a.id)];
     TV.saveSettings();
     const c = moving; moving = null;
     $('ftitle').innerHTML = title(c);
   }
   // FLIP: snapshot positions, reorder the DOM, then glide every card from its old spot
   function shift(to) {
-    const list = cards(), from = list.indexOf(moving), last = list.length - 2; // settings stays last
+    const list = cards(), from = list.indexOf(moving), last = list.filter(c => !c.classList.contains('sys')).length - 1; // TV tools and settings stay last
     to = Math.max(0, Math.min(last, to));
     if (to === from) return;
     const before = new Map(list.map(c => [c, c.offsetLeft]));
@@ -501,6 +558,7 @@ body.serif .settings-title { font-weight: 400; }
   // focused app title + gentle wallpaper parallax following the selection
   document.addEventListener('tv:focus', e => {
     const c = e.detail.closest('.card');
+    if (e.detail.classList.contains('tool')) tLayer.querySelector('.tname').textContent = (tools.find(a => a.id === e.detail.dataset.app) || {}).name || '';
     place(c);
     $('ftitle').innerHTML = title(c);
     const k = c ? (cards().indexOf(c) / (apps.length - 1) - .5) : 0;
@@ -608,7 +666,6 @@ body.serif .settings-title { font-weight: 400; }
   }
 
   /* ---------- matches of the day ---------- */
-  const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   function mrow(m, more) {
     const t = m.state === 'live' ? `<span class="t live">${esc(TV.matches.minute(m))}</span>` : m.state === 'post' ? '<span class="t">FT</span>'
       : m.state === 'off' ? '<span class="t">PPD</span>' : '<span class="t"></span>';

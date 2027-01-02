@@ -95,7 +95,7 @@ final class Bridge {
 
     /** the picture to show at the next start, and: the page is on screen now */
     @JavascriptInterface public void splash(String look) { Splash.save(act, look); }
-    @JavascriptInterface public void ready() { act.runOnUiThread(act::splashDone); }
+    @JavascriptInterface public void ready() { act.runOnUiThread(act::splashDone); Apps.warm(act); }
 
     @JavascriptInterface public String version() {
         try { return act.getPackageManager().getPackageInfo(act.getPackageName(), 0).versionName; } catch (Exception e) { return "?"; }

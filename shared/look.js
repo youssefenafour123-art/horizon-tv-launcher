@@ -64,7 +64,7 @@ window.TV = window.TV || {};
 
   Object.assign(TV.settings, Object.assign({
     font: 'modern', clockSize: 'l', clockWeight: 'light', accent: 'auto', seconds: false,
-    greeting: true, verse: true, verseEvery: 30, appOrder: [], timeline: true, idle: 1, tvOff: 30, wallMode: 'live', weather: true, dim: 0, parallax: !window.Horizon, // parallax moves the whole screen: off by default on the TV
+    greeting: true, verse: true, verseEvery: 30, appOrder: [], tools: true, timeline: true, idle: 1, tvOff: 30, wallMode: 'live', weather: true, dim: 0, parallax: !window.Horizon, // parallax moves the whole screen: off by default on the TV
     matches: true, matchComps: {}, photoEvery: 60, athanVol: 1, athanOn: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true },
   }, TV.settings));
 

@@ -148,7 +148,7 @@ window.TV = window.TV || {};
       // remotes send repeats while OK is held: the first repeat means "hold"
       if (e.repeat) { if (holdTimer && !held) { held = true; current.dispatchEvent(new Event('hold')); } return; }
       if (!current.hasAttribute('data-hold')) return press(current);
-      held = false;
+      held = false; clearTimeout(holdTimer);   // a release that never arrived must not start a hold later
       const el = current;
       holdTimer = setTimeout(() => { if (!held) { held = true; el.dispatchEvent(new Event('hold')); } }, 450);
       return;

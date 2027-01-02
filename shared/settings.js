@@ -72,6 +72,7 @@ window.TV = window.TV || {};
       opt('Verse', 'verse', BOOL, onOff),
       opt('Verse changes', 'verseEvery', () => [15, 30, 60, 180, 1440], v => v === 1440 ? 'Once a day' : v < 60 ? `Every ${v} min` : `Every ${v / 60} h`),
       { label: 'App order', action: () => { S().appOrder = []; save(); document.dispatchEvent(new Event('tv:apps')); close(); }, show: () => (S().appOrder || []).length ? 'Press OK to reset' : 'Hold OK on an app to move it' },
+      ...(window.Horizon ? [opt('TV tools in one card', 'tools', BOOL, onOff, () => document.dispatchEvent(new Event('tv:apps')))] : []),
       opt('Prayer timeline', 'timeline', BOOL, onOff),
       opt('Ambient mode after', 'idle', () => [1, 3, 5, 10, 0], v => v ? `${v} min` : 'Never'),
       opt('TV off after ambient mode', 'tvOff', () => [15, 30, 60, 120, 0], v => v ? (v < 60 ? `${v} min` : `${v / 60} h`) : 'Never'),
